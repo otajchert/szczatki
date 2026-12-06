@@ -1,0 +1,19 @@
+{
+  "siteName": "Szczątki",
+  "nav": {
+    "label": "Menu główne",
+    "events": "Wydarzenia",
+    "gallery": "Galeria",
+    "about": "O nas",
+    "language": "Język"
+  },
+  "pages": {
+    "event": "Wydarzenie",
+    "work": "Praca"
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "home": "Wróć na stronę główną"
+  },
+  "footer": "stopka"
+}

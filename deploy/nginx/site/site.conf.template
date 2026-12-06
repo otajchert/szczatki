@@ -1,0 +1,54 @@
+root /usr/share/nginx/html/public;
+
+# locations change these with set, no add_header in locations
+set $referrer "strict-origin-when-cross-origin";
+set $robots_tag "${ROBOTS_TAG}";
+set $cache "";
+
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "DENY" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+add_header Strict-Transport-Security $hsts always;
+add_header Referrer-Policy $referrer always;
+add_header X-Robots-Tag $robots_tag always;
+add_header Cache-Control $cache always;
+
+location = / {
+    return 302 /pl;
+}
+
+location /assets/ {
+    set $cache "public, max-age=31536000, immutable";
+    try_files $uri =404;
+}
+
+location /api/admin/ {
+    include /etc/nginx/site/admin.conf;
+    include /etc/nginx/site/proxy.conf;
+}
+
+location /api/ {
+    include /etc/nginx/site/proxy.conf;
+}
+
+location @api_down {
+    set $cache "no-store";
+    default_type application/json;
+    return 503 '{"error":"UNAVAILABLE"}';
+}
+
+location = /${ADMIN_PATH} {
+    include /etc/nginx/site/admin.conf;
+    return 302 /${ADMIN_PATH}/;
+}
+
+location ^~ /${ADMIN_PATH}/ {
+    root /srv/admin;
+    include /etc/nginx/site/admin.conf;
+    try_files $uri /${ADMIN_PATH}/index.html;
+}
+
+location / {
+    set $cache "no-cache";
+    try_files $uri /index.html;
+}

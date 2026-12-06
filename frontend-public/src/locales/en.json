@@ -1,0 +1,19 @@
+{
+  "siteName": "Szczątki",
+  "nav": {
+    "label": "Main menu",
+    "events": "Events",
+    "gallery": "Gallery",
+    "about": "About",
+    "language": "Language"
+  },
+  "pages": {
+    "event": "Event",
+    "work": "Work"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "home": "Back to the home page"
+  },
+  "footer": "footer"
+}
