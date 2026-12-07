@@ -42,3 +42,8 @@ export ROBOTS_TAG CERT_DIR PORT_SUFFIX
 vars="\$ADMIN_PATH \$SITE_DOMAIN \$ROBOTS_TAG \$CERT_DIR \$PORT_SUFFIX"
 envsubst "$vars" < /etc/nginx/site/site.conf.template > /etc/nginx/site/site.conf
 envsubst "$vars" < "/etc/nginx/site/$MODE.conf.template" > /etc/nginx/conf.d/default.conf
+
+if [ "$MODE" = https ]; then
+    # picks up certs renewed by certbot
+    (while :; do sleep 12h; nginx -s reload; done) &
+fi

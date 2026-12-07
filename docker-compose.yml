@@ -62,6 +62,9 @@ services:
       SITE_INDEXING: ${SITE_INDEXING:-false}
       HTTPS_ENABLED: ${HTTPS_ENABLED:-true}
       HTTPS_PORT: ${HTTPS_PORT:-443}
+    volumes:
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot_www:/var/www/certbot:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8081/"]
       interval: 15s
@@ -76,5 +79,22 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
 
+  certbot:
+    image: certbot/certbot:latest
+    profiles: [server]
+    restart: unless-stopped
+    mem_limit: 128m
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?}
+      CERTBOT_EMAIL: ${CERTBOT_EMAIL:-}
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    # renew only does something when < 30 days left
+    entrypoint: /bin/sh
+    command: -c "trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done"
+
 volumes:
   mysql_data:
+  letsencrypt:
+  certbot_www:
