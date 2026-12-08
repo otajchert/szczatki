@@ -6,7 +6,10 @@ import java.util.Map;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -34,11 +37,23 @@ public class AuthController {
 	record Me(String email) {
 	}
 
+	record ForgotRequest(@NotBlank @Email @Size(max = 254) String email) {
+	}
+
+	// only NotNull, empty -> INVALID_OR_EXPIRED_TOKEN / WEAK_PASSWORD
+	record ResetRequest(@NotNull String token, @NotNull String password) {
+	}
+
+	record ChangePasswordRequest(@NotNull String currentPassword, @NotNull String newPassword) {
+	}
+
 	private final LoginService logins;
+	private final PasswordService passwords;
 	private final HttpSessionSecurityContextRepository contextRepo = new HttpSessionSecurityContextRepository();
 
-	public AuthController(LoginService logins) {
+	public AuthController(LoginService logins, PasswordService passwords) {
 		this.logins = logins;
+		this.passwords = passwords;
 	}
 
 	@GetMapping("/csrf")
@@ -76,6 +91,25 @@ public class AuthController {
 	@GetMapping("/me")
 	public Me me(Authentication auth) {
 		return new Me(auth.getName());
+	}
+
+	// same answer for any email
+	@PostMapping("/forgot")
+	public ResponseEntity<Map<String, String>> forgot(@Valid @RequestBody ForgotRequest body) {
+		passwords.forgot(body.email().trim().toLowerCase());
+		return ResponseEntity.accepted().body(Map.of("status", "OK"));
+	}
+
+	@PostMapping("/reset")
+	public ResponseEntity<Void> reset(@Valid @RequestBody ResetRequest body) {
+		passwords.reset(body.token(), body.password());
+		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/change-password")
+	public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest body, Authentication auth) {
+		passwords.change(auth.getName(), body.currentPassword(), body.newPassword());
+		return ResponseEntity.noContent().build();
 	}
 
 	// nginx sets X-Real-IP, overwriting whatever the browser sent

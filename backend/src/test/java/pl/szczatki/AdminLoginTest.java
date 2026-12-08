@@ -1,6 +1,10 @@
 package pl.szczatki;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -18,13 +23,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import pl.szczatki.auth.AdminSync;
 import pl.szczatki.auth.AdminUser;
 import pl.szczatki.auth.AdminUserRepository;
 import pl.szczatki.auth.LoginService;
+import pl.szczatki.auth.PasswordService;
 import pl.szczatki.auth.Passwords;
 
 @SpringBootTest
@@ -53,6 +62,10 @@ class AdminLoginTest {
 	TestClock clock;
 	@Autowired
 	MockMvc mvc;
+	@Autowired
+	PasswordService resets;
+	@MockitoBean
+	JavaMailSender mail;
 
 	@Test
 	void adminListCreatesDeactivatesAndReAddsWithoutPassword() {
@@ -124,6 +137,39 @@ class AdminLoginTest {
 				.andExpect(status().isNoContent());
 		mvc.perform(get("/api/admin/auth/me").session(session))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void onlyTheNewestLinkWorksAndOnlyOnce() {
+		sync.sync("reset@test.local");
+		String older = requestLink("reset@test.local");
+		String newest = requestLink("reset@test.local");
+
+		assertThatThrownBy(() -> resets.reset(older, "new-password-1")).hasMessage("INVALID_OR_EXPIRED_TOKEN");
+		// weak password doesn't use up the link
+		assertThatThrownBy(() -> resets.reset(newest, "too-short")).hasMessage("WEAK_PASSWORD");
+		resets.reset(newest, "new-password-1");
+		assertThat(logins.login("reset@test.local", "new-password-1", "10.4.0.1")).isEqualTo("reset@test.local");
+
+		assertThatThrownBy(() -> resets.reset(newest, "new-password-2")).hasMessage("INVALID_OR_EXPIRED_TOKEN");
+	}
+
+	@Test
+	void linkExpiresAfter60Minutes() {
+		sync.sync("late@test.local");
+		String token = requestLink("late@test.local");
+		clock.plus(Duration.ofMinutes(61));
+		assertThatThrownBy(() -> resets.reset(token, "new-password-1")).hasMessage("INVALID_OR_EXPIRED_TOKEN");
+	}
+
+	// forgot runs async, wait for the mail and take the token from the link
+	private String requestLink(String email) {
+		clearInvocations(mail);
+		resets.forgot(email);
+		ArgumentCaptor<SimpleMailMessage> msg = ArgumentCaptor.forClass(SimpleMailMessage.class);
+		verify(mail, timeout(5000)).send(msg.capture());
+		String text = msg.getValue().getText();
+		return text.substring(text.indexOf("#token=") + 7).lines().findFirst().orElseThrow();
 	}
 
 	private AdminUser admin(String email) {

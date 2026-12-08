@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface PasswordResetTokenRepository extends JpaRepository<PasswordResetToken, UUID> {
 
@@ -14,6 +15,7 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
 
 	long countByAdminIdAndCreatedAtAfter(UUID adminId, Instant after);
 
+	@Transactional
 	@Modifying
 	@Query("update PasswordResetToken t set t.usedAt = :now where t.adminId = :adminId and t.usedAt is null")
 	int useUpAll(UUID adminId, Instant now);

@@ -3,7 +3,7 @@ package pl.szczatki.auth;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.Base64;
+import java.util.HexFormat;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -26,11 +26,11 @@ public class Passwords {
 		return length >= 10 && length <= 64 && !password.equalsIgnoreCase(email);
 	}
 
-	// bcrypt takes max 72 bytes, polish letters are 2 bytes each
+	// hex, 64 chars. bcrypt takes max 72 bytes, polish letters are 2 bytes each
 	static String sha256(String text) {
 		try {
 			byte[] hash = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
-			return Base64.getEncoder().encodeToString(hash);
+			return HexFormat.of().formatHex(hash);
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalStateException(e);
 		}

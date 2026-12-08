@@ -38,6 +38,15 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # for the password link in emails
+      ADMIN_PATH: ${ADMIN_PATH:?}
+      SITE_BASE_URL: ${SITE_BASE_URL:?}
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:?}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:?}
     depends_on:
       mysql:
         condition: service_healthy
