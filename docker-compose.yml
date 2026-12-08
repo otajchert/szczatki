@@ -37,6 +37,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
     depends_on:
       mysql:
         condition: service_healthy

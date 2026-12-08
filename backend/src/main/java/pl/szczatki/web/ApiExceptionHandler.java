@@ -18,6 +18,11 @@ public class ApiExceptionHandler {
 		return ApiError.of(400);
 	}
 
+	@ExceptionHandler(ApiException.class)
+	public ResponseEntity<ApiError> api(ApiException ex) {
+		return ApiError.of(ex.getStatus(), ex.getMessage());
+	}
+
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> any(Exception ex) {
 		// spring mvc exceptions (404, 405, validation...) know their status
