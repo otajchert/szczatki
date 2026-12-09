@@ -26,14 +26,9 @@ public class PasswordService {
 	private static final String MAIL_TEXT = """
 			Cześć,
 
-			ktoś (prawdopodobnie Ty) poprosił o ustawienie hasła do panelu strony Kolektywu Szczątki.
-
-			Ustaw hasło, klikając w link:
+			jeśli chcesz zmienić hasło, kliknij w link (link działa przez godzine):
 			%s
 
-			Link działa przez 60 minut i można go użyć tylko raz.
-
-			Jeśli to nie Ty, zignoruj tę wiadomość – Twoje hasło się nie zmieni.
 			""";
 
 	private final SecureRandom random = new SecureRandom();
@@ -82,7 +77,8 @@ public class PasswordService {
 		random.nextBytes(bytes);
 		String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 		tokens.useUpAll(admin.getId(), now);
-		tokens.save(new PasswordResetToken(Passwords.sha256(token), admin.getId(), now, now.plus(linkValidTime)));
+		PasswordResetToken saved = tokens.save(
+				new PasswordResetToken(Passwords.sha256(token), admin.getId(), now, now.plus(linkValidTime)));
 
 		SimpleMailMessage msg = new SimpleMailMessage();
 		msg.setFrom(mailFrom);
@@ -93,6 +89,8 @@ public class PasswordService {
 			mail.send(msg);
 			log.info("Password link sent: {}", email);
 		} catch (MailException e) {
+			// not sent -> doesn't count for the hourly limit
+			tokens.delete(saved);
 			// no token or link in the log
 			log.error("Password link email to {} failed: {}", email, e.getMostSpecificCause().toString());
 		}

@@ -2,7 +2,9 @@ package pl.szczatki;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -23,6 +25,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
+import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mock.web.MockHttpSession;
@@ -160,6 +163,16 @@ class AdminLoginTest {
 		String token = requestLink("late@test.local");
 		clock.plus(Duration.ofMinutes(61));
 		assertThatThrownBy(() -> resets.reset(token, "new-password-1")).hasMessage("INVALID_OR_EXPIRED_TOKEN");
+	}
+
+	@Test
+	void failedEmailsDontCountForTheHourlyLimit() {
+		sync.sync("down@test.local");
+		doThrow(new MailSendException("smtp down")).when(mail).send(any(SimpleMailMessage.class));
+		for (int i = 1; i <= 4; i++) {
+			resets.forgot("down@test.local");
+			verify(mail, timeout(5000).times(i)).send(any(SimpleMailMessage.class));
+		}
 	}
 
 	// forgot runs async, wait for the mail and take the token from the link
