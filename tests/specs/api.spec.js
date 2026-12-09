@@ -47,7 +47,7 @@ test('public site has no trace of the admin panel', async ({ request }) => {
 
   for (const file of ['/pl', ...assets]) {
     const text = await (await request.get(file)).text()
-    for (const bad of [adminPath, '/api/admin', 'Panel administracyjny']) {
+    for (const bad of [adminPath, '/api/admin', 'Panel administracyjny', 'Zaloguj', 'ustaw-haslo', 'nie-pamietam-hasla']) {
       expect(text, file).not.toContain(bad)
     }
   }

@@ -51,8 +51,7 @@ test('public site leaves no cookies or storage', async ({ page, context }) => {
 
 test('admin panel only under its own path', async ({ page }) => {
   await page.goto(`/${process.env.ADMIN_PATH}/`)
-  // TODO change when the login page is there
-  await expect(page.getByText('Panel administracyjny Szczątki')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Zaloguj się' })).toBeVisible()
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
 
   // guessed path looks like any missing page
