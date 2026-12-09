@@ -40,6 +40,20 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* logged in pages, tables need room */
+.admin.panel {
+  max-width: 60rem;
+}
+
+.panel form {
+  max-width: 40rem;
+}
+
+.admin h2 {
+  font-size: 1.2rem;
+  margin-top: 2.5rem;
+}
+
 form {
   display: flex;
   flex-direction: column;
@@ -53,11 +67,21 @@ label {
   font-weight: 500;
 }
 
-input {
+input,
+textarea,
+select {
   font: inherit;
+  /* not the label's */
+  font-weight: 400;
+  box-sizing: border-box;
+  max-width: 40rem;
   padding: 0.5rem;
   border: 1px solid #888;
   border-radius: 4px;
+}
+
+textarea {
+  resize: vertical;
 }
 
 button {
@@ -109,4 +133,155 @@ a {
 
 form .notice {
   margin: 0;
+}
+
+a.button {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border-radius: 4px;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+}
+
+button.danger {
+  background: #b00020;
+}
+
+.buttons,
+.actions,
+form.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+form.inline {
+  flex-direction: row;
+  align-items: flex-end;
+  max-width: none;
+}
+
+.warning {
+  margin: 0;
+  color: #8a4b00;
+  font-size: 0.9rem;
+}
+
+table.list {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.list th,
+.list td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+.list .thumb-col {
+  width: 7rem;
+}
+
+.thumb {
+  display: block;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  background: #eee;
+}
+
+/* PL / EN */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.tabs button {
+  background: #ddd;
+  color: #111;
+}
+
+.tabs button[aria-pressed='true'] {
+  background: #111;
+  color: #fff;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  background: #fff;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+legend {
+  font-weight: 500;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid #888;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.photos li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  background: #fff;
+}
+
+.photos a {
+  align-self: stretch;
+}
+
+/* whole photo, so rotation is easy to check */
+.photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #eee;
 }
