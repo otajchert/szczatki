@@ -1,15 +1,25 @@
 package pl.szczatki.web;
 
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+
 import org.springframework.http.ResponseEntity;
 
-public record ApiError(String error) {
+@JsonInclude(Include.NON_NULL)
+public record ApiError(String error, List<String> fields) {
 
 	public static ResponseEntity<ApiError> of(int status) {
 		return of(status, codeFor(status));
 	}
 
 	public static ResponseEntity<ApiError> of(int status, String code) {
-		return ResponseEntity.status(status).body(new ApiError(code));
+		return of(status, code, null);
+	}
+
+	public static ResponseEntity<ApiError> of(int status, String code, List<String> fields) {
+		return ResponseEntity.status(status).body(new ApiError(code, fields));
 	}
 
 	public static String codeFor(int status) {

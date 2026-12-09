@@ -5,7 +5,11 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
-RUN addgroup -S app && adduser -S app -G app
+RUN apk add --no-cache vips-tools \
+    && addgroup -S app && adduser -S app -G app \
+    && mkdir -p /data/originals /data/public && chown -R app:app /data
+# one thread: half the memory, other core stays free for the site
+ENV VIPS_CONCURRENCY=1
 WORKDIR /app
 COPY --from=build /src/target/app.jar app.jar
 USER app

@@ -47,6 +47,9 @@ services:
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:?}
+    volumes:
+      - media_originals:/data/originals
+      - media_public:/data/public
     depends_on:
       mysql:
         condition: service_healthy
@@ -75,6 +78,7 @@ services:
     volumes:
       - letsencrypt:/etc/letsencrypt:ro
       - certbot_www:/var/www/certbot:ro
+      - media_public:/srv/media:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8081/"]
       interval: 15s
@@ -108,3 +112,5 @@ volumes:
   mysql_data:
   letsencrypt:
   certbot_www:
+  media_originals: # backend only, never served
+  media_public:
