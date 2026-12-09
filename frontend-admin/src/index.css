@@ -9,12 +9,104 @@ body {
   margin: 0;
 }
 
+.brand {
+  padding: 0.75rem 1rem;
+  background: #111;
+  color: #fff;
+  font-weight: 600;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.menu a.active {
+  font-weight: 600;
+}
+
 .admin {
-  max-width: 40rem;
-  margin: 3rem auto;
+  max-width: 26rem;
+  margin: 2rem auto;
   padding: 0 1rem;
 }
 
 .admin h1 {
   font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 500;
+}
+
+input {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #888;
+  border-radius: 4px;
+}
+
+button {
+  font: inherit;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 4px;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+button.link {
+  padding: 0;
+  background: none;
+  color: #0645ad;
+  text-decoration: underline;
+}
+
+a {
+  color: #0645ad;
+}
+
+:focus-visible {
+  outline: 3px solid #f90;
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: 0;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.error {
+  margin: 0;
+  color: #b00020;
+}
+
+.notice {
+  padding: 0.75rem;
+  background: #e6f4ea;
+  border-radius: 4px;
+}
+
+form .notice {
+  margin: 0;
 }
