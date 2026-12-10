@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { pick } from '../api.js'
@@ -15,7 +16,7 @@ export default function WorkDetail() {
   if (error === 'NOT_FOUND') return <NotFound />
   if (error) return <p role="alert">{t('error')}</p>
   if (!data) return null
-  return <Work work={data} />
+  return <Work key={data.slug} work={data} />
 }
 
 // "a · b", empty parts left out
@@ -30,11 +31,14 @@ function Work({ work }) {
   const [description, descriptionLang] = pick(work, 'description', lang)
   const [technique] = pick(work, 'technique', lang)
   const type = work.type ? pick(work.type, 'name', lang)[0] : ''
-  const [main, ...rest] = work.images
+  // big photo on top, thumbnails switch it
+  const [shown, setShown] = useState(0)
+  const main = work.images[shown]
   // TODO alt texts are edited in the admin later, title until then
   const alt = (img) => pick(img, 'alt', lang)[0] || title
   usePageTitle(title)
 
+  // TODO full screen viewer later, for now the big photo opens the 2000 px file
   return (
     <article className="work">
       {main && (
@@ -42,13 +46,19 @@ function Work({ work }) {
           <img src={main.w1200} width={main.width} height={main.height} alt={alt(main)} loading="lazy" />
         </a>
       )}
-      {rest.length > 0 && (
+      {work.images.length > 1 && (
         <ul className="photos">
-          {rest.map((img) => (
+          {work.images.map((img, i) => (
             <li key={img.w400}>
-              <a href={img.w2000}>
-                <img src={img.w400} width={img.width} height={img.height} alt={alt(img)} loading="lazy" />
-              </a>
+              <button type="button" aria-pressed={i === shown} onClick={() => setShown(i)}>
+                <img
+                  src={img.w400}
+                  width={img.width}
+                  height={img.height}
+                  alt={t('photo', { n: i + 1 })}
+                  loading="lazy"
+                />
+              </button>
             </li>
           ))}
         </ul>

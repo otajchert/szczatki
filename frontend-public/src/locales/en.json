@@ -18,6 +18,7 @@
     "recent": "Recent works",
     "all": "All works →"
   },
+  "photo": "Photo {{n}}",
   "notTranslated": "Sorry, this text is not yet translated.",
   "error": "The page could not be loaded. Try reloading it.",
   "notFound": {

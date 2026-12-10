@@ -18,6 +18,7 @@
     "recent": "Ostatnie prace",
     "all": "Cała galeria →"
   },
+  "photo": "Zdjęcie {{n}}",
   "notTranslated": "Przepraszamy, ten tekst nie został jeszcze przetłumaczony.",
   "error": "Nie udało się wczytać strony. Spróbuj ją odświeżyć.",
   "notFound": {
