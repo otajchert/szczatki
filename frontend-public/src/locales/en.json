@@ -8,9 +8,18 @@
     "language": "Language"
   },
   "pages": {
-    "event": "Event",
-    "work": "Work"
+    "event": "Event"
   },
+  "gallery": {
+    "more": "Load more",
+    "empty": "No works yet."
+  },
+  "home": {
+    "recent": "Recent works",
+    "all": "All works →"
+  },
+  "notTranslated": "Sorry, this text is not yet translated.",
+  "error": "The page could not be loaded. Try reloading it.",
   "notFound": {
     "title": "Page not found",
     "home": "Back to the home page"

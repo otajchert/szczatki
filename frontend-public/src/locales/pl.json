@@ -8,9 +8,18 @@
     "language": "Język"
   },
   "pages": {
-    "event": "Wydarzenie",
-    "work": "Praca"
+    "event": "Wydarzenie"
   },
+  "gallery": {
+    "more": "Pokaż więcej",
+    "empty": "Nie ma jeszcze prac."
+  },
+  "home": {
+    "recent": "Ostatnie prace",
+    "all": "Cała galeria →"
+  },
+  "notTranslated": "Przepraszamy, ten tekst nie został jeszcze przetłumaczony.",
+  "error": "Nie udało się wczytać strony. Spróbuj ją odświeżyć.",
   "notFound": {
     "title": "Nie znaleziono strony",
     "home": "Wróć na stronę główną"
