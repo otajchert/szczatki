@@ -161,7 +161,8 @@ button.danger {
 .buttons,
 .actions,
 form.inline,
-.new-type {
+.new-type,
+.link-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -169,7 +170,8 @@ form.inline,
 }
 
 form.inline,
-.new-type {
+.new-type,
+.link-row {
   flex-direction: row;
   align-items: flex-end;
   max-width: none;

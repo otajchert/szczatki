@@ -28,6 +28,8 @@ export default function Panel({ user, onLogout }) {
         <NavLink to="/prace">Prace</NavLink>
         <NavLink to="/autorzy">Autorzy</NavLink>
         <NavLink to="/typy-prac">Typy prac</NavLink>
+        <NavLink to="/o-nas">O nas</NavLink>
+        <NavLink to="/ustawienia">Ustawienia</NavLink>
         <NavLink to="/zmien-haslo">Zmień hasło</NavLink>
         <button type="button" className="link" onClick={logout}>
           Wyloguj

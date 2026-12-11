@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { api, setOnUnauthorized } from './api.js'
 import Panel from './components/Panel.jsx'
+import AboutUs from './pages/AboutUs.jsx'
 import Authors from './pages/Authors.jsx'
 import ChangePassword from './pages/ChangePassword.jsx'
 import Dashboard from './pages/Dashboard.jsx'
@@ -10,6 +11,7 @@ import Events from './pages/Events.jsx'
 import Forgot from './pages/Forgot.jsx'
 import Login from './pages/Login.jsx'
 import SetPassword from './pages/SetPassword.jsx'
+import Settings from './pages/Settings.jsx'
 import Types from './pages/Types.jsx'
 import WorkForm from './pages/WorkForm.jsx'
 import Works from './pages/Works.jsx'
@@ -44,6 +46,8 @@ export default function App() {
           <Route path="prace/:id" element={<WorkForm />} />
           <Route path="autorzy" element={<Authors />} />
           <Route path="typy-prac" element={<Types />} />
+          <Route path="o-nas" element={<AboutUs />} />
+          <Route path="ustawienia" element={<Settings />} />
           <Route path="zmien-haslo" element={<ChangePassword />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

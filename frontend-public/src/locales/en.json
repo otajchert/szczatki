@@ -24,11 +24,6 @@
     "title": "Page not found",
     "home": "Back to the home page"
   },
-  "footer": {
-    "address": "address",
-    "contact": "contact",
-    "privacy": "privacy"
-  },
   "events": {
     "current": "Current & upcoming",
     "past": "Past events",
@@ -40,5 +35,8 @@
   },
   "work": {
     "events": "Exhibitions"
+  },
+  "about": {
+    "contact": "Contact"
   }
 }

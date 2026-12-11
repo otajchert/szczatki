@@ -13,6 +13,11 @@ public record ImageView(@JsonInclude(Include.NON_NULL) UUID id, String w400, Str
 		return of(m, null, null);
 	}
 
+	// single photo (poster, about us), id for its description
+	public static ImageView forAdmin(Media m) {
+		return of(m, m.getId(), null);
+	}
+
 	public static ImageView forAdmin(Media m, boolean isMain) {
 		return of(m, m.getId(), isMain);
 	}

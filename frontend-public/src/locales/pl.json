@@ -24,11 +24,6 @@
     "title": "Nie znaleziono strony",
     "home": "Wróć na stronę główną"
   },
-  "footer": {
-    "address": "adres",
-    "contact": "kontakt",
-    "privacy": "prywatność"
-  },
   "events": {
     "current": "Aktualne i nadchodzące",
     "past": "Archiwum",
@@ -40,5 +35,8 @@
   },
   "work": {
     "events": "Wydarzenia"
+  },
+  "about": {
+    "contact": "Kontakt"
   }
 }

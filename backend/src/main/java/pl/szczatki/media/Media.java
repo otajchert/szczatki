@@ -15,6 +15,7 @@ public class Media {
 
 	public static final String WORK = "WORK";
 	public static final String EVENT = "EVENT";
+	public static final String PAGE = "PAGE";
 
 	@Id
 	@JdbcTypeCode(SqlTypes.CHAR)

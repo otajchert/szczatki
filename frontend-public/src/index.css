@@ -394,6 +394,34 @@ a.active {
   color: var(--muted);
 }
 
+/* about us */
+
+.about-photo {
+  display: block;
+  width: auto;
+  max-height: min(78vh, 56rem);
+  margin-bottom: 3rem;
+}
+
+.contact {
+  margin-top: 5rem;
+}
+
+.contact p {
+  margin: 0 0 1rem;
+}
+
+/* several lines as typed in the admin */
+.address {
+  white-space: pre-line;
+}
+
+.socials {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* events */
 
 .label {
