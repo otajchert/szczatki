@@ -10,6 +10,10 @@ public class TestClock extends Clock {
 
 	private Instant now = Instant.parse("2026-06-01T10:00:00Z");
 
+	public void set(Instant instant) {
+		now = instant;
+	}
+
 	public void plus(Duration d) {
 		now = now.plus(d);
 	}

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import pl.szczatki.events.EventService;
 import pl.szczatki.web.ApiException;
 import pl.szczatki.works.WorkJson.Detail;
 import pl.szczatki.works.WorkJson.Gallery;
@@ -16,14 +17,16 @@ import pl.szczatki.works.WorkJson.Home;
 public class PublicController {
 
 	private final WorkService works;
+	private final EventService events;
 
-	public PublicController(WorkService works) {
+	public PublicController(WorkService works, EventService events) {
 		this.works = works;
+		this.events = events;
 	}
 
 	@GetMapping("/home")
 	public Home home() {
-		return new Home(works.recent());
+		return new Home(events.featured(), works.recent());
 	}
 
 	@GetMapping("/works")

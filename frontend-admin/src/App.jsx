@@ -5,6 +5,8 @@ import Panel from './components/Panel.jsx'
 import Authors from './pages/Authors.jsx'
 import ChangePassword from './pages/ChangePassword.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import EventForm from './pages/EventForm.jsx'
+import Events from './pages/Events.jsx'
 import Forgot from './pages/Forgot.jsx'
 import Login from './pages/Login.jsx'
 import SetPassword from './pages/SetPassword.jsx'
@@ -34,6 +36,9 @@ export default function App() {
         <Route path="ustaw-haslo" element={<SetPassword />} />
         <Route element={<Panel user={user} onLogout={() => setUser(null)} />}>
           <Route index element={<Dashboard user={user} />} />
+          <Route path="wydarzenia" element={<Events />} />
+          <Route path="wydarzenia/nowe" element={<EventForm />} />
+          <Route path="wydarzenia/:id" element={<EventForm />} />
           <Route path="prace" element={<Works />} />
           <Route path="prace/nowa" element={<WorkForm />} />
           <Route path="prace/:id" element={<WorkForm />} />

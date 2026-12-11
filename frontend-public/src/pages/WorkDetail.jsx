@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { pick } from '../api.js'
 import Markdown from '../components/Markdown.jsx'
-import { useLang } from '../routes.js'
+import { line } from '../format.js'
+import { sectionPath, useLang } from '../routes.js'
 import useApi from '../useApi.js'
 import usePageTitle from '../usePageTitle.js'
 import NotFound from './NotFound.jsx'
@@ -17,11 +18,6 @@ export default function WorkDetail() {
   if (error) return <p role="alert">{t('error')}</p>
   if (!data) return null
   return <Work key={data.slug} work={data} />
-}
-
-// "a · b", empty parts left out
-function line(...parts) {
-  return parts.filter(Boolean).join(' · ')
 }
 
 function Work({ work }) {
@@ -71,7 +67,17 @@ function Work({ work }) {
           <p>{work.authors.join(', ')}</p>
           <p>{line(work.year, type)}</p>
           {(technique || work.dimensions) && <p>{line(technique, work.dimensions)}</p>}
-          {/* TODO events */}
+          {work.events.length > 0 && (
+            <p className="events">
+              {t('work.events')}:{' '}
+              {work.events.map((e, i) => (
+                <span key={e.slug}>
+                  {i > 0 && ', '}
+                  <Link to={sectionPath(lang, 'events', e.slug)}>{pick(e, 'title', lang)[0]}</Link>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
         <div className="text">
           {description && descriptionLang !== lang && <p className="notice">{t('notTranslated')}</p>}

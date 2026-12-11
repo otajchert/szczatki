@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -29,6 +30,14 @@ public interface WorkRepository extends JpaRepository<Work, UUID> {
 	List<Work> findTop8ByMainMediaIdNotNullOrderByCreatedAtDescIdDesc();
 
 	Slice<Work> findByMainMediaIdNotNull(Pageable pageable);
+
+	List<Work> findByEventsId(UUID eventId, Sort sort);
+
+	List<Work> findByEventsIdAndMainMediaIdNotNull(UUID eventId, Sort sort);
+
+	// [event id, count]
+	@Query("select e.id, count(w) from Work w join w.events e group by e.id")
+	List<Object[]> countPerEvent();
 
 	// [type id, count]
 	@Query("select w.type.id, count(w) from Work w group by w.type.id")

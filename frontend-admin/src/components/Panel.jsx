@@ -24,6 +24,7 @@ export default function Panel({ user, onLogout }) {
         <NavLink to="/" end>
           Pulpit
         </NavLink>
+        <NavLink to="/wydarzenia">Wydarzenia</NavLink>
         <NavLink to="/prace">Prace</NavLink>
         <NavLink to="/autorzy">Autorzy</NavLink>
         <NavLink to="/typy-prac">Typy prac</NavLink>

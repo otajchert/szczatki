@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { pick } from '../api.js'
 import WorkTiles from '../components/WorkTiles.jsx'
+import { dates, line } from '../format.js'
 import { sectionPath, useLang } from '../routes.js'
 import useApi from '../useApi.js'
 import usePageTitle from '../usePageTitle.js'
@@ -14,7 +16,7 @@ export default function Home() {
   return (
     <>
       <h1 className="sr-only">Szczątki</h1>
-      {/* TODO featured event poster */}
+      {data?.featuredEvent && <Featured event={data.featuredEvent} />}
       <section>
         <h2 className="section">{t('home.recent')}</h2>
         {error && <p role="alert">{t('error')}</p>}
@@ -25,5 +27,31 @@ export default function Home() {
         </p>
       </section>
     </>
+  )
+}
+
+function Featured({ event }) {
+  const { t } = useTranslation()
+  const lang = useLang()
+  const to = sectionPath(lang, 'events', event.slug)
+  const [title] = pick(event, 'title', lang)
+  return (
+    <section className={event.status === 'PAST' ? 'featured is-past' : 'featured'}>
+      {event.poster && (
+        <Link to={to} className="poster" tabIndex={-1}>
+          <img
+            src={event.poster.w1200}
+            width={event.poster.width}
+            height={event.poster.height}
+            alt={pick(event.poster, 'alt', lang)[0] || title}
+          />
+        </Link>
+      )}
+      {event.status === 'ONGOING' && <p className="label">{t('events.now')}</p>}
+      <h2>
+        <Link to={to}>{title}</Link>
+      </h2>
+      <p>{line(dates(event.startDate, event.endDate, lang), event.venueName)}</p>
+    </section>
   )
 }

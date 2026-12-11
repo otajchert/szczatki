@@ -285,3 +285,21 @@ legend {
   object-fit: contain;
   background: #eee;
 }
+
+/* checkbox list */
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.checks label {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+.checks .hint {
+  margin: 0;
+}

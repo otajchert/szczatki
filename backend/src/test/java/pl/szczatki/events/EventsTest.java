@@ -1,0 +1,150 @@
+package pl.szczatki.events;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static pl.szczatki.events.Event.Status.ONGOING;
+import static pl.szczatki.events.Event.Status.PAST;
+import static pl.szczatki.events.Event.Status.UPCOMING;
+
+import java.time.Instant;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.json.JsonCompareMode;
+import org.springframework.test.web.servlet.MockMvc;
+
+import pl.szczatki.TestClock;
+import pl.szczatki.TestcontainersConfiguration;
+import pl.szczatki.events.EventJson.AdminEvent;
+import pl.szczatki.events.EventJson.Form;
+import pl.szczatki.events.EventJson.Lists;
+import pl.szczatki.events.EventJson.Tile;
+import pl.szczatki.works.WorkJson;
+import pl.szczatki.works.WorkJson.AdminWork;
+import pl.szczatki.works.WorkService;
+import pl.szczatki.works.WorkType;
+import pl.szczatki.works.WorkTypeRepository;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import({ TestcontainersConfiguration.class, EventsTest.ClockConfig.class })
+class EventsTest {
+
+	@TestConfiguration
+	static class ClockConfig {
+		@Bean
+		@Primary
+		TestClock testClock() {
+			return new TestClock();
+		}
+	}
+
+	@Autowired
+	EventService events;
+	@Autowired
+	EventRepository eventRepo;
+	@Autowired
+	WorkService works;
+	@Autowired
+	WorkTypeRepository types;
+	@Autowired
+	TestClock clock;
+	@Autowired
+	MockMvc mvc;
+
+	@BeforeEach
+	void setUp() {
+		eventRepo.deleteAll();
+		// noon in Warsaw, 1 June 2026
+		clock.set(Instant.parse("2026-06-01T10:00:00Z"));
+	}
+
+	@Test
+	void statusFollowsTheDateInWarsaw() {
+		AdminEvent endsToday = events.create(form("Kończy się dziś", "2026-05-20", "2026-06-01"));
+		AdminEvent oneDay = events.create(form("Jeden dzień", "2026-06-01", null));
+		AdminEvent tomorrow = events.create(form("Jutro", "2026-06-02", null));
+		AdminEvent yesterday = events.create(form("Wczoraj", "2026-05-31", ""));
+
+		assertEquals(ONGOING, endsToday.status());
+		assertEquals(ONGOING, oneDay.status());
+		assertEquals(UPCOMING, tomorrow.status());
+		assertEquals(PAST, yesterday.status());
+
+		// 00:30 on 2 June in Warsaw, still 1 June in UTC
+		clock.set(Instant.parse("2026-06-01T22:30:00Z"));
+		assertEquals(PAST, events.adminGet(endsToday.id()).status());
+		assertEquals(PAST, events.adminGet(oneDay.id()).status());
+		assertEquals(ONGOING, events.adminGet(tomorrow.id()).status());
+	}
+
+	@Test
+	void featuredEventAndListsInTheRightOrder() {
+		assertNull(events.featured());
+
+		events.create(form("Dawno", "2026-01-10", "2026-01-20"));
+		events.create(form("Niedawno", "2026-05-01", "2026-05-10"));
+		assertEquals("niedawno", events.featured().slug());
+
+		events.create(form("Za miesiąc", "2026-07-01", null));
+		events.create(form("Za tydzień", "2026-06-08", null));
+		assertEquals("za-tydzien", events.featured().slug());
+
+		events.create(form("Trwa od dawna", "2026-04-01", "2026-08-01"));
+		events.create(form("Trwa od wczoraj", "2026-05-31", "2026-06-03"));
+		assertEquals("trwa-od-wczoraj", events.featured().slug());
+
+		Lists lists = events.lists();
+		assertEquals(List.of("trwa-od-wczoraj", "trwa-od-dawna", "za-tydzien", "za-miesiac"), slugs(lists.current()));
+		assertEquals(List.of("niedawno", "dawno"), slugs(lists.past()));
+	}
+
+	@Test
+	void deletingAnEventKeepsItsWorks() {
+		AdminEvent event = events.create(form("Wystawa", "2026-05-01", null));
+		WorkType type = new WorkType();
+		type.setNamePl("obraz");
+		type = types.save(type);
+		AdminWork work = works.create(new WorkJson.Form("Praca", null, null, null, 2026, type.getId(),
+				List.of("Anna Nowak"), null, null, null, List.of(event.id().toString())));
+		assertEquals(List.of(event.id()), work.eventIds());
+		assertEquals(1, events.adminGet(event.id()).works().size());
+
+		events.delete(event.id());
+
+		assertEquals(List.of(), works.adminGet(work.id()).eventIds());
+	}
+
+	@Test
+	@WithMockUser
+	void wrongDatesAndLinkAreRefused() throws Exception {
+		String body = """
+				{"titlePl":"bla","startDate":"2026-06-10","endDate":"2026-06-09","externalUrl":"javascript:alert(1)"}""";
+		mvc.perform(post("/api/admin/events").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().json("{\"error\":\"VALIDATION\",\"fields\":[\"endDate\",\"externalUrl\"]}",
+						JsonCompareMode.STRICT));
+	}
+
+	private static Form form(String title, String start, String end) {
+		return new Form(title, null, null, null, start, end, null, null, null, null);
+	}
+
+	private static List<String> slugs(List<Tile> list) {
+		return list.stream().map(Tile::slug).toList();
+	}
+}

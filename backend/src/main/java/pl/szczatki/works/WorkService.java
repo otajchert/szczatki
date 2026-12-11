@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -17,12 +18,16 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import pl.szczatki.events.Event;
+import pl.szczatki.events.EventRepository;
+import pl.szczatki.events.EventService;
 import pl.szczatki.media.ImageView;
 import pl.szczatki.media.Images;
 import pl.szczatki.media.Media;
 import pl.szczatki.media.MediaRepository;
 import pl.szczatki.web.ApiException;
 import pl.szczatki.works.WorkJson.AdminItem;
+import pl.szczatki.works.WorkJson.AdminLink;
 import pl.szczatki.works.WorkJson.AdminWork;
 import pl.szczatki.works.WorkJson.Detail;
 import pl.szczatki.works.WorkJson.Form;
@@ -40,15 +45,17 @@ public class WorkService {
 	private final WorkTypeRepository types;
 	private final AuthorRepository authors;
 	private final MediaRepository media;
+	private final EventRepository events;
 	private final Clock clock;
 	private final ZoneId zone;
 
 	public WorkService(WorkRepository works, WorkTypeRepository types, AuthorRepository authors,
-			MediaRepository media, Clock clock, ZoneId businessZone) {
+			MediaRepository media, EventRepository events, Clock clock, ZoneId businessZone) {
 		this.works = works;
 		this.types = types;
 		this.authors = authors;
 		this.media = media;
+		this.events = events;
 		this.clock = clock;
 		this.zone = businessZone;
 	}
@@ -165,7 +172,27 @@ public class WorkService {
 		return new Detail(w.getSlug(), w.getTitlePl(), w.getTitleEn(), w.getDescriptionPl(), w.getDescriptionEn(),
 				w.getYear(), new TypeName(w.getType().getNamePl(), w.getType().getNameEn()), authorNames(w),
 				w.getTechniquePl(), w.getTechniqueEn(), w.getDimensions(),
-				imagesOf(w).stream().map(ImageView::forPublic).toList());
+				imagesOf(w).stream().map(ImageView::forPublic).toList(),
+				EventService.links(w.getEvents(), LocalDate.ofInstant(clock.instant(), zone)));
+	}
+
+	// for events
+
+	// only with photos, gallery order
+	@Transactional(readOnly = true)
+	public List<Tile> tilesForEvent(UUID eventId) {
+		return tiles(works.findByEventsIdAndMainMediaIdNotNull(eventId, GALLERY_ORDER));
+	}
+
+	@Transactional(readOnly = true)
+	public List<AdminLink> adminLinksForEvent(UUID eventId) {
+		return works.findByEventsId(eventId, GALLERY_ORDER).stream()
+				.map(w -> new AdminLink(w.getId(), w.getTitlePl(), w.getTitleEn())).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public Map<UUID, Long> countPerEvent() {
+		return counts(works.countPerEvent());
 	}
 
 	// helpers
@@ -182,6 +209,7 @@ public class WorkService {
 				: f.authors().stream().map(WorkService::clean).filter(Objects::nonNull).toList();
 		WorkType type = f.typeId() == null ? null : types.findById(f.typeId()).orElse(null);
 		int maxYear = LocalDate.now(clock.withZone(zone)).getYear() + 1;
+		List<Event> linked = f.eventIds() == null ? null : eventsById(f.eventIds());
 
 		List<String> bad = new ArrayList<>();
 		if (titlePl == null && titleEn == null || tooLong(titlePl, 200) || tooLong(titleEn, 200)) {
@@ -204,6 +232,9 @@ public class WorkService {
 		}
 		if (names.isEmpty() || names.stream().anyMatch(n -> tooLong(n, 100))) {
 			bad.add("authors");
+		}
+		if (linked != null && linked.size() != new HashSet<>(f.eventIds()).size()) {
+			bad.add("events");
 		}
 		if (!bad.isEmpty()) {
 			throw new ApiException(400, "VALIDATION", bad);
@@ -229,6 +260,24 @@ public class WorkService {
 		}
 		work.getAuthors().clear();
 		work.getAuthors().addAll(list);
+
+		if (linked != null) {
+			work.getEvents().clear();
+			work.getEvents().addAll(linked);
+		}
+	}
+
+	// not a uuid = not found
+	private List<Event> eventsById(List<String> ids) {
+		List<UUID> list = new ArrayList<>();
+		for (String id : ids) {
+			try {
+				list.add(UUID.fromString(id));
+			} catch (RuntimeException e) {
+				// skip
+			}
+		}
+		return events.findAllById(list);
 	}
 
 	private Work find(UUID id) {
@@ -245,7 +294,7 @@ public class WorkService {
 				.map(m -> ImageView.forAdmin(m, m.getId().equals(w.getMainMediaId()))).toList();
 		return new AdminWork(w.getId(), w.getSlug(), w.getTitlePl(), w.getTitleEn(), w.getDescriptionPl(),
 				w.getDescriptionEn(), w.getYear(), w.getType().getId(), authorNames(w), w.getTechniquePl(),
-				w.getTechniqueEn(), w.getDimensions(), images);
+				w.getTechniqueEn(), w.getDimensions(), images, w.getEvents().stream().map(Event::getId).toList());
 	}
 
 	// main first, the rest in upload order
@@ -283,7 +332,7 @@ public class WorkService {
 	}
 
 	// trimmed, empty -> null
-	static String clean(String s) {
+	public static String clean(String s) {
 		if (s == null) {
 			return null;
 		}
@@ -291,7 +340,7 @@ public class WorkService {
 		return s.isEmpty() ? null : s;
 	}
 
-	static boolean tooLong(String s, int max) {
+	public static boolean tooLong(String s, int max) {
 		return s != null && s.codePointCount(0, s.length()) > max;
 	}
 }

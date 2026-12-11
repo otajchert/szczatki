@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api, message, SAVED } from '../api.js'
 import AuthorsInput from '../components/AuthorsInput.jsx'
 import Photos from '../components/Photos.jsx'
+import { dates } from '../dates.js'
 
 const EMPTY = {
   titlePl: '',
@@ -15,6 +16,7 @@ const EMPTY = {
   typeId: '',
   authors: [],
   dimensions: '',
+  eventIds: [],
 }
 
 const NEXT_YEAR = new Date().getFullYear() + 1
@@ -31,6 +33,7 @@ function toForm(w) {
   form.year = String(w.year)
   form.typeId = String(w.typeId)
   form.authors = w.authors
+  form.eventIds = w.eventIds
   return form
 }
 
@@ -48,6 +51,7 @@ function WorkForm({ id }) {
   const [images, setImages] = useState([])
   const [types, setTypes] = useState(null)
   const [names, setNames] = useState([])
+  const [events, setEvents] = useState([])
   const [lang, setLang] = useState('Pl')
   const [fields, setFields] = useState([])
   const [error, setError] = useState('')
@@ -61,6 +65,9 @@ function WorkForm({ id }) {
     api('authors')
       .then((list) => setNames(list.map((a) => a.name)))
       .catch(() => {})
+    api('events')
+      .then(setEvents)
+      .catch((err) => setError(message(err)))
     if (id) {
       api(`works/${id}`)
         .then((w) => {
@@ -80,6 +87,13 @@ function WorkForm({ id }) {
 
   function set(name) {
     return (e) => setWork((w) => ({ ...w, [name]: e.target.value }))
+  }
+
+  function toggleEvent(eventId) {
+    setWork((w) => ({
+      ...w,
+      eventIds: w.eventIds.includes(eventId) ? w.eventIds.filter((x) => x !== eventId) : [...w.eventIds, eventId],
+    }))
   }
 
   // tab gets ⚠ when its title or description is empty but the other language has it
@@ -205,6 +219,18 @@ function WorkForm({ id }) {
           Wymiary
           <input value={work.dimensions} onChange={set('dimensions')} maxLength={100} />
         </label>
+
+        <fieldset className="checks">
+          <legend>Wydarzenia</legend>
+          {events.length === 0 && <p className="hint">Nie ma jeszcze wydarzeń.</p>}
+          {events.map((ev) => (
+            <label key={ev.id}>
+              <input type="checkbox" checked={work.eventIds.includes(ev.id)} onChange={() => toggleEvent(ev.id)} />
+              {ev.titlePl || ev.titleEn} <span className="hint">{dates(ev.startDate, ev.endDate)}</span>
+            </label>
+          ))}
+        </fieldset>
+        {fields.includes('events') && <p className="error">Lista wydarzeń się zmieniła. Odśwież stronę.</p>}
 
         {error && <p role="alert" className="error">{error}</p>}
         {saved && <p role="status" className="notice">{SAVED}</p>}

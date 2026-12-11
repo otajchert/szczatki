@@ -8,9 +8,6 @@
     "language": "Język",
     "menu": "Menu"
   },
-  "pages": {
-    "event": "Wydarzenie"
-  },
   "gallery": {
     "more": "Pokaż więcej",
     "empty": "Nie ma jeszcze prac."
@@ -30,5 +27,17 @@
     "address": "adres",
     "contact": "kontakt",
     "privacy": "prywatność"
+  },
+  "events": {
+    "current": "Aktualne i nadchodzące",
+    "past": "Archiwum",
+    "now": "Trwa",
+    "noCurrent": "Brak nadchodzących wydarzeń.",
+    "noPast": "Archiwum jest puste.",
+    "more": "Więcej →",
+    "works": "Prace na wystawie"
+  },
+  "work": {
+    "events": "Wydarzenia"
   }
 }

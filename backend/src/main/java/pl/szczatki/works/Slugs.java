@@ -8,8 +8,12 @@ public final class Slugs {
 	private Slugs() {
 	}
 
-	// "Czerwona Rzeźba z Łodzi" -> czerwona-rzezba-z-lodzi
 	public static String of(String title) {
+		return of(title, "praca");
+	}
+
+	// "Czerwona Rzeźba z Łodzi" -> czerwona-rzezba-z-lodzi
+	public static String of(String title, String fallback) {
 		// ł is a letter of its own, no accent to strip
 		String s = title.toLowerCase(Locale.ROOT).replace('ł', 'l');
 		s = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
@@ -18,6 +22,6 @@ public final class Slugs {
 			s = s.substring(0, 100).replaceAll("-$", "");
 		}
 		// TODO better fallback? only for titles like "!!!"
-		return s.isEmpty() ? "praca" : s;
+		return s.isEmpty() ? fallback : s;
 	}
 }

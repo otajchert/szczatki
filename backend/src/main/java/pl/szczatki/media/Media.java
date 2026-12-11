@@ -14,6 +14,7 @@ import org.hibernate.type.SqlTypes;
 public class Media {
 
 	public static final String WORK = "WORK";
+	public static final String EVENT = "EVENT";
 
 	@Id
 	@JdbcTypeCode(SqlTypes.CHAR)

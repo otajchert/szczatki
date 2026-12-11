@@ -8,9 +8,6 @@
     "language": "Language",
     "menu": "Menu"
   },
-  "pages": {
-    "event": "Event"
-  },
   "gallery": {
     "more": "Load more",
     "empty": "No works yet."
@@ -30,5 +27,17 @@
     "address": "address",
     "contact": "contact",
     "privacy": "privacy"
+  },
+  "events": {
+    "current": "Current & upcoming",
+    "past": "Past events",
+    "now": "Now on",
+    "noCurrent": "No upcoming events.",
+    "noPast": "No past events yet.",
+    "more": "More →",
+    "works": "Works in this exhibition"
+  },
+  "work": {
+    "events": "Exhibitions"
   }
 }

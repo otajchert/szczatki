@@ -1,0 +1,52 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { api, message } from '../api.js'
+import { dates, STATUS } from '../dates.js'
+
+export default function Events() {
+  const [events, setEvents] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api('events')
+      .then(setEvents)
+      .catch((err) => setError(message(err)))
+  }, [])
+
+  return (
+    <>
+      <h1>Wydarzenia</h1>
+      <p>
+        <Link to="/wydarzenia/nowe" className="button">
+          Dodaj wydarzenie
+        </Link>
+      </p>
+      {error && <p role="alert" className="error">{error}</p>}
+      {events?.length === 0 && <p>Nie ma jeszcze wydarzeń.</p>}
+      {events?.length > 0 && (
+        <table className="list">
+          <thead>
+            <tr>
+              <th className="thumb-col">Plakat</th>
+              <th>Tytuł</th>
+              <th>Daty</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {events.map((e) => (
+              <tr key={e.id}>
+                <td>{e.thumb ? <img src={e.thumb} alt="" className="thumb" loading="lazy" /> : '–'}</td>
+                <td>
+                  <Link to={`/wydarzenia/${e.id}`}>{e.titlePl || e.titleEn}</Link>
+                </td>
+                <td>{dates(e.startDate, e.endDate)}</td>
+                <td>{STATUS[e.status]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  )
+}

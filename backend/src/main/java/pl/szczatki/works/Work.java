@@ -2,7 +2,9 @@ package pl.szczatki.works;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -21,6 +23,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
+
+import pl.szczatki.events.Event;
 
 @Entity
 public class Work {
@@ -50,6 +54,11 @@ public class Work {
 			inverseJoinColumns = @JoinColumn(name = "author_id"))
 	@OrderColumn(name = "sort_order")
 	private List<Author> authors = new ArrayList<>();
+
+	@ManyToMany
+	@JoinTable(name = "work_event", joinColumns = @JoinColumn(name = "work_id"),
+			inverseJoinColumns = @JoinColumn(name = "event_id"))
+	private Set<Event> events = new HashSet<>();
 
 	private String techniquePl;
 	private String techniqueEn;
@@ -126,6 +135,10 @@ public class Work {
 
 	public List<Author> getAuthors() {
 		return authors;
+	}
+
+	public Set<Event> getEvents() {
+		return events;
 	}
 
 	public String getTechniquePl() {
