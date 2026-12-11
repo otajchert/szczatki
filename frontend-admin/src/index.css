@@ -267,21 +267,9 @@ table.list {
   overflow-wrap: anywhere;
 }
 
-.md-help p,
 .md-help ul {
   margin: 0;
-}
-
-.md-help td p + p {
-  margin-top: 0.6rem;
-}
-
-.md-help ul {
   padding-left: 1.1rem;
-}
-
-.md-help .hint {
-  margin-top: 0.5rem;
 }
 
 .fake-link {

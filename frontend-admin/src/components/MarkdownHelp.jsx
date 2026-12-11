@@ -49,25 +49,8 @@ export default function MarkdownHelp() {
               </ul>
             </td>
           </tr>
-          <tr>
-            <td>
-              <code>
-                Pierwszy akapit.
-                <br />
-                tekst.
-                <br />
-                <br />
-                Drugi akapit.
-              </code>
-            </td>
-            <td>
-              <p>Pierwszy akapit.tekst.</p>
-              <p>Drugi akapit.</p>
-            </td>
-          </tr>
         </tbody>
       </table>
-      <p className="hint">Żeby na stronie zobaczyć tekst od nowej linii trzeba wcisnąć enter 2 razy (a nie 1 raz).</p>
     </aside>
   )
 }

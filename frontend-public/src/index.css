@@ -327,6 +327,12 @@ a.active {
   max-width: 38rem;
 }
 
+/* one enter in a description = new line */
+.text p,
+.text li {
+  white-space: pre-line;
+}
+
 .text > :first-child,
 .text > div > :first-child {
   margin-top: 0;
