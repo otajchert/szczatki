@@ -114,7 +114,9 @@ public class EventService {
 			Media poster = posters.get(e.getPosterMediaId());
 			return new AdminItem(e.getId(), e.getSlug(), e.getTitlePl(), e.getTitleEn(), e.getStartDate(),
 					e.getEndDate(), e.status(today), poster == null ? null : Images.url(poster.getId(), 400),
-					counts.getOrDefault(e.getId(), 0L));
+					counts.getOrDefault(e.getId(), 0L),
+					WorkService.missing(e.getTitlePl(), e.getDescriptionPl(), e.getTitleEn(), e.getDescriptionEn()),
+					WorkService.missing(e.getTitleEn(), e.getDescriptionEn(), e.getTitlePl(), e.getDescriptionPl()));
 		}).toList();
 	}
 
@@ -173,7 +175,7 @@ public class EventService {
 		String old = removePoster(e);
 		Media m = media.save(new Media(mediaId, saved, Media.EVENT, id, 1));
 		e.setPosterMediaId(mediaId);
-		return new NewPoster(ImageView.forPublic(m), old);
+		return new NewPoster(ImageView.forAdmin(m), old);
 	}
 
 	@Transactional
@@ -273,7 +275,7 @@ public class EventService {
 		return new AdminEvent(e.getId(), e.getSlug(), e.getTitlePl(), e.getTitleEn(), e.getDescriptionPl(),
 				e.getDescriptionEn(), e.getStartDate(), e.getEndDate(), e.getTimeInfo(), e.getVenueName(),
 				e.getVenueAddress(), e.getExternalUrl(), e.status(today()),
-				poster == null ? null : ImageView.forPublic(poster), works.adminLinksForEvent(e.getId()));
+				poster == null ? null : ImageView.forAdmin(poster), works.adminLinksForEvent(e.getId()));
 	}
 
 	private List<Tile> tiles(List<Event> list, LocalDate today) {

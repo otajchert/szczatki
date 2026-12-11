@@ -29,7 +29,7 @@ function Work({ work }) {
   // big photo on top, thumbnails switch it
   const [shown, setShown] = useState(0)
   const main = work.images[shown]
-  // TODO alt texts are edited in the admin later, title until then
+  // photo description from the admin, else the title
   const alt = (img) => pick(img, 'alt', lang)[0] || title
   usePageTitle(title)
 

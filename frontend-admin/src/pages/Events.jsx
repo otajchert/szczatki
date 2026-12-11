@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, message } from '../api.js'
+import Missing from '../components/Missing.jsx'
 import { dates, STATUS } from '../dates.js'
 
 export default function Events() {
@@ -39,6 +40,7 @@ export default function Events() {
                 <td>{e.thumb ? <img src={e.thumb} alt="" className="thumb" loading="lazy" /> : '–'}</td>
                 <td>
                   <Link to={`/wydarzenia/${e.id}`}>{e.titlePl || e.titleEn}</Link>
+                  <Missing item={e} />
                 </td>
                 <td>{dates(e.startDate, e.endDate)}</td>
                 <td>{STATUS[e.status]}</td>

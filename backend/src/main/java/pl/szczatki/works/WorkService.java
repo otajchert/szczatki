@@ -78,7 +78,9 @@ public class WorkService {
 			Media main = mains.get(w.getMainMediaId());
 			return new AdminItem(w.getId(), w.getSlug(), w.getTitlePl(), w.getTitleEn(), w.getYear(),
 					counts.getOrDefault(w.getId(), 0L), main == null ? null : Images.url(main.getId(), 400),
-					w.getType().getId(), linked.getOrDefault(w.getId(), List.of()));
+					w.getType().getId(), linked.getOrDefault(w.getId(), List.of()),
+					missing(w.getTitlePl(), w.getDescriptionPl(), w.getTitleEn(), w.getDescriptionEn()),
+					missing(w.getTitleEn(), w.getDescriptionEn(), w.getTitlePl(), w.getDescriptionPl()));
 		}).toList();
 	}
 
@@ -346,6 +348,11 @@ public class WorkService {
 			map.put((K) row[0], (Long) row[1]);
 		}
 		return map;
+	}
+
+	// title or description only in the other language ("brak EN" in the admin lists)
+	public static boolean missing(String title, String description, String otherTitle, String otherDescription) {
+		return title == null && otherTitle != null || description == null && otherDescription != null;
 	}
 
 	// trimmed, empty -> null

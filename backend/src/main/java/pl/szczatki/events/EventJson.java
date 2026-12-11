@@ -20,7 +20,7 @@ public final class EventJson {
 	}
 
 	public record AdminItem(UUID id, String slug, String titlePl, String titleEn, LocalDate startDate,
-			LocalDate endDate, Status status, String thumb, long workCount) {
+			LocalDate endDate, Status status, String thumb, long workCount, boolean missingPl, boolean missingEn) {
 	}
 
 	public record AdminEvent(UUID id, String slug, String titlePl, String titleEn, String descriptionPl,

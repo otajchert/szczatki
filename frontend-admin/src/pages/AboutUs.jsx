@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, message, SAVED } from '../api.js'
+import AltFields from '../components/AltFields.jsx'
 import MarkdownHelp from '../components/MarkdownHelp.jsx'
 
 const MAX_BYTES = 25_000_000
@@ -139,8 +140,9 @@ export default function AboutUs() {
           />
         </label>
         <p id="photo-hint" className="hint">
-          JPG, PNG lub WebP, maks. 25 MB. Zapisuje się od razu.
+          JPG, PNG lub WebP, maks. 25 MB. Zapisuje się od razu. Opis zdjęcia czytają programy dla osób niewidomych. Pusty = tytuł.
         </p>
+        {photo && !uploading && <AltFields key={photo.id} image={photo} />}
         {uploading && <p role="status">Wysyłanie…</p>}
         {photo && !uploading && (
           <button type="button" className="link" onClick={removePhoto}>

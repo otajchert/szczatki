@@ -340,7 +340,7 @@ legend {
 
 .photos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 1rem;
   padding: 0;
   list-style: none;
@@ -366,6 +366,32 @@ legend {
   aspect-ratio: 1;
   object-fit: contain;
   background: #eee;
+}
+
+/* photo description under a photo */
+.alt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.alt label {
+  align-self: stretch;
+  font-size: 0.9rem;
+}
+
+/* brak EN / brak PL next to a title */
+.missing {
+  margin-left: 0.5rem;
+  padding: 0 0.3rem;
+  font-size: 0.8rem;
+  color: #8a4b00;
+  border: 1px solid #8a4b00;
+  border-radius: 3px;
+  white-space: nowrap;
 }
 
 /* checkbox list */

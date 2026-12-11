@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, message } from '../api.js'
+import Missing from '../components/Missing.jsx'
 
 export default function Works() {
   const [works, setWorks] = useState(null)
@@ -43,6 +44,7 @@ export default function Works() {
                 </td>
                 <td>
                   <Link to={`/prace/${w.id}`}>{w.titlePl || w.titleEn}</Link>
+                  <Missing item={w} />
                 </td>
                 <td>{w.year}</td>
               </tr>

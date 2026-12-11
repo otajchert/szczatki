@@ -76,6 +76,14 @@ public class Media {
 		return altEn;
 	}
 
+	public void setAltPl(String altPl) {
+		this.altPl = altPl;
+	}
+
+	public void setAltEn(String altEn) {
+		this.altEn = altEn;
+	}
+
 	public UUID getOwnerId() {
 		return ownerId;
 	}

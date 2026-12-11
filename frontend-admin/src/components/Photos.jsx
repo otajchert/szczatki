@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api, message } from '../api.js'
+import AltFields from './AltFields.jsx'
 
 const MAX_BYTES = 25_000_000
 
@@ -64,7 +65,7 @@ export default function Photos({ workId, images, setImages, reload }) {
         />
       </label>
       <p id="photo-hint" className="hint">
-        JPG, PNG lub WebP, maks. 25 MB. Pierwsze zdjęcie jest główne.
+        JPG, PNG lub WebP, maks. 25 MB. Pierwsze zdjęcie jest główne. Opis zdjęcia czytają programy dla osób niewidomych. Pusty = tytuł.
       </p>
       {progress && <p role="status">{progress}</p>}
       {errors.map((text, i) => (
@@ -89,6 +90,7 @@ export default function Photos({ workId, images, setImages, reload }) {
             <button type="button" className="link" onClick={() => remove(img.id)}>
               Usuń
             </button>
+            <AltFields image={img} />
           </li>
         ))}
       </ul>

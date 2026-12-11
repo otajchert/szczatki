@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api, message, SAVED } from '../api.js'
+import AltFields from '../components/AltFields.jsx'
 import MarkdownHelp from '../components/MarkdownHelp.jsx'
 
 const EMPTY = {
@@ -282,8 +283,10 @@ function EventForm({ id }) {
             />
           </label>
           <p id="poster-hint" className="hint">
-            JPG, PNG lub WebP, maks. 25 MB.
+            JPG, PNG lub WebP, maks. 25 MB. Opis zdjęcia czytają programy dla osób niewidomych. Pusty = tytuł.
           </p>
+          {/* only for the saved poster, not a newly chosen file */}
+          {poster?.id && !file && <AltFields key={poster.id} image={poster} />}
           {shown && (
             <button type="button" className="link" onClick={removePoster}>
               Usuń plakat

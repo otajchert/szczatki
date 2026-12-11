@@ -19,7 +19,7 @@ public final class WorkJson {
 	}
 
 	public record AdminItem(UUID id, String slug, String titlePl, String titleEn, int year, long imageCount,
-			String thumb, Long typeId, List<UUID> eventIds) {
+			String thumb, Long typeId, List<UUID> eventIds, boolean missingPl, boolean missingEn) {
 	}
 
 	public record AdminWork(UUID id, String slug, String titlePl, String titleEn, String descriptionPl,
