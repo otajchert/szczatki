@@ -34,15 +34,25 @@ public final class WorkJson {
 	public record Tile(String slug, String titlePl, String titleEn, int year, ImageView image) {
 	}
 
-	public record TypeName(String namePl, String nameEn) {
-	}
-
 	public record Detail(String slug, String titlePl, String titleEn, String descriptionPl, String descriptionEn,
-			int year, TypeName type, List<String> authors, String techniquePl, String techniqueEn, String dimensions,
+			int year, List<String> authors, String techniquePl, String techniqueEn, String dimensions,
 			List<ImageView> images, List<EventJson.Link> events) {
 	}
 
 	public record Gallery(List<Tile> items, int page, boolean hasMore) {
+	}
+
+	// gallery filter, null = all
+	public record Filter(String event, Integer year, UUID author) {
+	}
+
+	public record Filters(List<EventOption> events, List<Integer> years, List<AuthorOption> authors) {
+	}
+
+	public record EventOption(String slug, String titlePl, String titleEn) {
+	}
+
+	public record AuthorOption(UUID id, String name) {
 	}
 
 	public record Home(EventJson.Tile featuredEvent, List<Tile> recentWorks) {

@@ -394,6 +394,47 @@ a.active {
   color: var(--muted);
 }
 
+/* gallery filters */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+  margin: 0 0 3.5rem;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.filters select {
+  min-width: 9rem;
+  max-width: 16rem;
+  padding: 0.25rem 0;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--fg);
+  background: var(--bg);
+  border: 0;
+  border-bottom: 1px solid var(--fg);
+  border-radius: 0;
+}
+
+.filters .clear {
+  padding: 0.25rem 0;
+  font: inherit;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* about us */
 
 .about-photo {
@@ -430,10 +471,10 @@ a.active {
   color: var(--muted);
 }
 
-/* poster left, text next to it at the bottom, like a label on a wall */
+/* poster left, text next to it from the top */
 .featured {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 2.5rem;
   padding: 2rem 0 8rem;
 }
@@ -500,8 +541,8 @@ a.active {
   line-height: 1.2;
 }
 
-.ev-list .is-past img,
-.event.is-past .main-image img {
+/* past only greyed in the list, in colour on their own page and the home page */
+.ev-list .is-past img {
   filter: grayscale(100%);
 }
 
@@ -516,6 +557,28 @@ a.active {
 
 .event-works {
   margin-top: 7rem;
+}
+
+/* event with a poster on wide screens: poster left, details right, both from the top */
+@media (min-width: 1001px) {
+  .event-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .event-top .main-image img {
+    width: auto;
+    height: auto;
+    max-height: min(85vh, 56rem);
+  }
+
+  .event-top .info {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin-top: 1rem;
+  }
 }
 
 /* footer */

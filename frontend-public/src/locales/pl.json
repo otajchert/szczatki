@@ -11,7 +11,16 @@
   },
   "gallery": {
     "more": "Pokaż więcej",
-    "empty": "Nie ma jeszcze prac."
+    "empty": "Nie ma jeszcze prac.",
+    "filter": {
+      "event": "Wystawa",
+      "year": "Rok",
+      "author": "Autor"
+    },
+    "all": "wszystkie",
+    "allAuthors": "wszyscy",
+    "clear": "Wyczyść filtry",
+    "noMatch": "Brak prac dla wybranych filtrów."
   },
   "home": {
     "recent": "Ostatnie prace",

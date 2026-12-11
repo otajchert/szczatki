@@ -26,7 +26,6 @@ function Work({ work }) {
   const [title] = pick(work, 'title', lang)
   const [description, descriptionLang] = pick(work, 'description', lang)
   const [technique] = pick(work, 'technique', lang)
-  const type = work.type ? pick(work.type, 'name', lang)[0] : ''
   // big photo on top, thumbnails switch it
   const [shown, setShown] = useState(0)
   const main = work.images[shown]
@@ -65,7 +64,7 @@ function Work({ work }) {
         <div className="meta">
           <h1>{title}</h1>
           <p>{work.authors.join(', ')}</p>
-          <p>{line(work.year, type)}</p>
+          <p>{work.year}</p>
           {(technique || work.dimensions) && <p>{line(technique, work.dimensions)}</p>}
           {work.events.length > 0 && (
             <p className="events">

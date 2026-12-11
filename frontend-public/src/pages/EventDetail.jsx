@@ -29,38 +29,41 @@ function Event({ event }) {
   usePageTitle(title)
 
   return (
-    <article className={event.status === 'PAST' ? 'event is-past' : 'event'}>
-      {poster && (
-        <a href={poster.w2000} className="main-image">
-          <img
-            src={poster.w1200}
-            width={poster.width}
-            height={poster.height}
-            alt={pick(poster, 'alt', lang)[0] || title}
-          />
-        </a>
-      )}
-      <div className="info">
-        <div className="meta">
-          {event.status === 'ONGOING' && <p className="label">{t('events.now')}</p>}
-          <h1>{title}</h1>
-          <p>{line(dates(event.startDate, event.endDate, lang), event.timeInfo)}</p>
-          {(event.venueName || event.venueAddress) && <p>{line(event.venueName, event.venueAddress)}</p>}
-          {event.externalUrl && (
-            <p className="more-link">
-              <a href={event.externalUrl} target="_blank" rel="noopener">
-                {t('events.more')}
-              </a>
-            </p>
-          )}
-        </div>
-        <div className="text">
-          {description && descriptionLang !== lang && <p className="notice">{t('notTranslated')}</p>}
-          {description && (
-            <div lang={descriptionLang}>
-              <Markdown text={description} />
-            </div>
-          )}
+    <article className="event">
+      {/* poster left, details right on wide screens */}
+      <div className={poster ? 'event-top' : undefined}>
+        {poster && (
+          <a href={poster.w2000} className="main-image">
+            <img
+              src={poster.w1200}
+              width={poster.width}
+              height={poster.height}
+              alt={pick(poster, 'alt', lang)[0] || title}
+            />
+          </a>
+        )}
+        <div className="info">
+          <div className="meta">
+            {event.status === 'ONGOING' && <p className="label">{t('events.now')}</p>}
+            <h1>{title}</h1>
+            <p>{line(dates(event.startDate, event.endDate, lang), event.timeInfo)}</p>
+            {(event.venueName || event.venueAddress) && <p>{line(event.venueName, event.venueAddress)}</p>}
+            {event.externalUrl && (
+              <p className="more-link">
+                <a href={event.externalUrl} target="_blank" rel="noopener">
+                  {t('events.more')}
+                </a>
+              </p>
+            )}
+          </div>
+          <div className="text">
+            {description && descriptionLang !== lang && <p className="notice">{t('notTranslated')}</p>}
+            {description && (
+              <div lang={descriptionLang}>
+                <Markdown text={description} />
+              </div>
+            )}
+          </div>
         </div>
       </div>
       {event.works.length > 0 && (

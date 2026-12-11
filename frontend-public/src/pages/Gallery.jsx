@@ -1,38 +1,66 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigationType } from 'react-router'
-import { getJson } from '../api.js'
+import { useNavigationType, useSearchParams } from 'react-router'
+import { getJson, pick } from '../api.js'
 import WorkTiles from '../components/WorkTiles.jsx'
+import { useLang } from '../routes.js'
+import useApi from '../useApi.js'
 import usePageTitle from '../usePageTitle.js'
+
+// same names in both languages, so PL/EN keeps them
+const KEYS = ['event', 'year', 'author']
 
 // last gallery state for Back, memory only (gone after reload)
 let saved = null
 
+// [value, label] for each dropdown
+function choices(f, lang) {
+  return {
+    event: f.events.map((e) => [e.slug, pick(e, 'title', lang)[0]]),
+    year: f.years.map((y) => [String(y), String(y)]),
+    author: f.authors.map((a) => [a.id, a.name]),
+  }
+}
+
 export default function Gallery() {
   const { t } = useTranslation()
+  const lang = useLang()
   usePageTitle(t('nav.gallery'))
+  const [params, setParams] = useSearchParams()
+  const filters = useApi('filters')
   const back = useNavigationType() === 'POP'
   const [restored] = useState(() => (back ? saved : null))
-  const [list, setList] = useState(() => restored?.list || { items: [], page: 0, hasMore: false })
-  const [status, setStatus] = useState(restored ? 'ok' : 'loading') // loading | ok | error
+  // query = the filters these items are for
+  const [list, setList] = useState(() => restored?.list || { query: null, items: [], page: 0, hasMore: false })
+  // query that failed to load
+  const [failed, setFailed] = useState(null)
+  const [more, setMore] = useState(false)
 
-  function load(next) {
-    getJson(`works?page=${next}`).then(
-      (data) => {
-        setList((old) => ({
-          items: next === 0 ? data.items : [...old.items, ...data.items],
-          page: next,
-          hasMore: data.hasMore,
-        }))
-        setStatus('ok')
-      },
-      () => setStatus('error'),
-    )
+  const options = filters.data && choices(filters.data, lang)
+  // a value the dropdown doesn't know is ignored (that filter = all)
+  const active = {}
+  for (const key of KEYS) {
+    if (options?.[key].some(([value]) => value === params.get(key))) active[key] = params.get(key)
   }
+  const query = options ? new URLSearchParams(active).toString() : null
+  const loading = query !== null && query !== list.query && failed !== query
 
+  // first load and every filter change: the first 24
   useEffect(() => {
-    if (!restored) load(0)
-  }, [restored])
+    if (query === null || query === list.query) return
+    let live = true
+    getJson(`works?${query ? query + '&' : ''}page=0`).then(
+      (data) => {
+        if (!live) return
+        setList({ query, items: data.items, page: 0, hasMore: data.hasMore })
+        setFailed(null)
+      },
+      () => live && setFailed(query),
+    )
+    return () => {
+      live = false
+    }
+  }, [query, list.query])
 
   useLayoutEffect(() => {
     if (restored) window.scrollTo(0, restored.y)
@@ -47,20 +75,66 @@ export default function Gallery() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [list])
 
-  function loadMore() {
-    setStatus('loading')
-    load(list.page + 1)
+  function choose(key, value) {
+    const next = { ...active, [key]: value }
+    setParams(
+      KEYS.filter((k) => next[k]).map((k) => [k, next[k]]),
+      { replace: true },
+    )
   }
+
+  function loadMore() {
+    const q = list.query
+    setMore(true)
+    getJson(`works?${q ? q + '&' : ''}page=${list.page + 1}`)
+      .then(
+        // only if the filters are still the same
+        (data) =>
+          setList((old) =>
+            old.query === q
+              ? { ...old, items: [...old.items, ...data.items], page: old.page + 1, hasMore: data.hasMore }
+              : old,
+          ),
+        () => setFailed(q),
+      )
+      .finally(() => setMore(false))
+  }
+
+  const filtered = Object.keys(active).length > 0
 
   return (
     <>
       <h1 className="page">{t('nav.gallery')}</h1>
+      {options && filters.data.years.length > 0 && (
+        <div className="filters">
+          {KEYS.filter((key) => options[key].length > 0).map((key) => (
+            <label key={key}>
+              {t(`gallery.filter.${key}`)}
+              <select value={active[key] || ''} onChange={(e) => choose(key, e.target.value)}>
+                <option value="">{t(key === 'author' ? 'gallery.allAuthors' : 'gallery.all')}</option>
+                {options[key].map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          {filtered && (
+            <button type="button" className="clear" onClick={() => setParams({}, { replace: true })}>
+              {t('gallery.clear')}
+            </button>
+          )}
+        </div>
+      )}
       {list.items.length > 0 && <WorkTiles works={list.items} />}
-      {status === 'ok' && list.items.length === 0 && <p>{t('gallery.empty')}</p>}
-      {status === 'error' && <p role="alert">{t('error')}</p>}
-      {list.hasMore && (
+      {query === list.query && list.items.length === 0 && (
+        <p>{t(filtered ? 'gallery.noMatch' : 'gallery.empty')}</p>
+      )}
+      {((query !== null && failed === query) || filters.error) && <p role="alert">{t('error')}</p>}
+      {list.hasMore && query === list.query && (
         <p className="more">
-          <button type="button" onClick={loadMore} disabled={status === 'loading'}>
+          <button type="button" onClick={loadMore} disabled={more || loading}>
             {t('gallery.more')}
           </button>
         </p>

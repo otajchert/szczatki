@@ -10,6 +10,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import pl.szczatki.events.Event;
+
 public interface WorkRepository extends JpaRepository<Work, UUID> {
 
 	Optional<Work> findBySlug(String slug);
@@ -29,7 +31,27 @@ public interface WorkRepository extends JpaRepository<Work, UUID> {
 	// with photos = has a main image
 	List<Work> findTop8ByMainMediaIdNotNullOrderByCreatedAtDescIdDesc();
 
-	Slice<Work> findByMainMediaIdNotNull(Pageable pageable);
+	// gallery, null filter = all
+	@Query("""
+			select w from Work w where w.mainMediaId is not null
+			and (:year is null or w.year = :year)
+			and (:event is null or w.id in (select w2.id from Work w2 join w2.events e where e.slug = :event))
+			and (:author is null or w.id in (select w3.id from Work w3 join w3.authors a where a.id = :author))""")
+	Slice<Work> gallery(String event, Integer year, UUID author, Pageable pageable);
+
+	// filter values: only those with a visible work
+	@Query("""
+			select e from Event e where e.id in (select e2.id from Work w join w.events e2 where w.mainMediaId is not null)
+			order by e.startDate desc, e.createdAt desc""")
+	List<Event> eventsWithVisibleWorks();
+
+	@Query("select distinct w.year from Work w where w.mainMediaId is not null order by w.year desc")
+	List<Integer> yearsWithVisibleWorks();
+
+	@Query("""
+			select a from Author a where a.id in (select a2.id from Work w join w.authors a2 where w.mainMediaId is not null)
+			order by a.name""")
+	List<Author> authorsWithVisibleWorks();
 
 	List<Work> findByEventsId(UUID eventId, Sort sort);
 

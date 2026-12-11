@@ -11,7 +11,16 @@
   },
   "gallery": {
     "more": "Load more",
-    "empty": "No works yet."
+    "empty": "No works yet.",
+    "filter": {
+      "event": "Exhibition",
+      "year": "Year",
+      "author": "Author"
+    },
+    "all": "all",
+    "allAuthors": "all",
+    "clear": "Clear filters",
+    "noMatch": "No works match these filters."
   },
   "home": {
     "recent": "Recent works",

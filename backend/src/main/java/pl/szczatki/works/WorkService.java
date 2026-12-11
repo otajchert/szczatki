@@ -30,10 +30,13 @@ import pl.szczatki.works.WorkJson.AdminItem;
 import pl.szczatki.works.WorkJson.AdminLink;
 import pl.szczatki.works.WorkJson.AdminWork;
 import pl.szczatki.works.WorkJson.Detail;
+import pl.szczatki.works.WorkJson.AuthorOption;
+import pl.szczatki.works.WorkJson.EventOption;
+import pl.szczatki.works.WorkJson.Filter;
+import pl.szczatki.works.WorkJson.Filters;
 import pl.szczatki.works.WorkJson.Form;
 import pl.szczatki.works.WorkJson.Gallery;
 import pl.szczatki.works.WorkJson.Tile;
-import pl.szczatki.works.WorkJson.TypeName;
 
 @Service
 public class WorkService {
@@ -164,9 +167,18 @@ public class WorkService {
 	}
 
 	@Transactional(readOnly = true)
-	public Gallery gallery(int page) {
-		Slice<Work> slice = works.findByMainMediaIdNotNull(PageRequest.of(page, 24, GALLERY_ORDER));
+	public Gallery gallery(int page, Filter f) {
+		Slice<Work> slice = works.gallery(f.event(), f.year(), f.author(), PageRequest.of(page, 24, GALLERY_ORDER));
 		return new Gallery(tiles(slice.getContent()), page, slice.hasNext());
+	}
+
+	@Transactional(readOnly = true)
+	public Filters filters() {
+		return new Filters(
+				works.eventsWithVisibleWorks().stream()
+						.map(e -> new EventOption(e.getSlug(), e.getTitlePl(), e.getTitleEn())).toList(),
+				works.yearsWithVisibleWorks(),
+				works.authorsWithVisibleWorks().stream().map(a -> new AuthorOption(a.getId(), a.getName())).toList());
 	}
 
 	@Transactional(readOnly = true)
@@ -175,7 +187,7 @@ public class WorkService {
 		Work w = works.findBySlug(slug).filter(x -> x.getMainMediaId() != null)
 				.orElseThrow(() -> new ApiException(404, "NOT_FOUND"));
 		return new Detail(w.getSlug(), w.getTitlePl(), w.getTitleEn(), w.getDescriptionPl(), w.getDescriptionEn(),
-				w.getYear(), new TypeName(w.getType().getNamePl(), w.getType().getNameEn()), authorNames(w),
+				w.getYear(), authorNames(w),
 				w.getTechniquePl(), w.getTechniqueEn(), w.getDimensions(),
 				imagesOf(w).stream().map(ImageView::forPublic).toList(),
 				EventService.links(w.getEvents(), LocalDate.ofInstant(clock.instant(), zone)));
