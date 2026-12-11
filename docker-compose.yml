@@ -85,6 +85,33 @@ services:
       timeout: 5s
       retries: 3
 
+  backup:
+    build: ./deploy/backup
+    # fixed, so restic sees locks of a killed run as stale after a rebuild
+    hostname: backup
+    restart: unless-stopped
+    mem_limit: 128m
+    environment:
+      TZ: Europe/Warsaw
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PWD: ${MYSQL_PASSWORD}
+      RESTIC_REPOSITORY: /backups
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:?}
+      # restic under 128m (~75m peak), photos don't compress anyway
+      RESTIC_COMPRESSION: "off"
+      GOMAXPROCS: 2
+      GOMEMLIMIT: 60MiB
+    volumes:
+      - backups:/backups
+      - media_originals:/data/originals
+      - media_public:/data/public
+    # declared as a volume in the mysql image, nothing is stored there
+    tmpfs: /var/lib/mysql
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   mailpit:
     image: axllent/mailpit:latest
     profiles: [local]
@@ -114,3 +141,4 @@ volumes:
   certbot_www:
   media_originals: # backend only, never served
   media_public:
+  backups:

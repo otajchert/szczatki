@@ -1,0 +1,11 @@
+#!/bin/bash
+# backup every night at 03:00 (TZ from compose), docker stop ends the wait
+trap exit TERM
+echo "$(date '+%F %T') next backups every night at 03:00"
+while :; do
+  next=$(date -d 03:00 +%s)
+  [ "$next" -gt "$(date +%s)" ] || next=$(date -d 'tomorrow 03:00' +%s)
+  sleep $((next - $(date +%s))) &
+  wait $!
+  backup --prune > /dev/null
+done

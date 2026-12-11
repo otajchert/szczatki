@@ -1,0 +1,30 @@
+#!/bin/bash
+# database dump + both photo volumes into restic
+# --prune (nightly only): keep 7 daily + 4 weekly. a backup by hand never removes
+# anything, so restore.sh can't lose the backup it is about to restore
+set -o pipefail
+
+# result line also lands in `docker compose logs backup` when run by hand
+log() {
+  echo "$(date '+%F %T') $*" | tee /proc/1/fd/1
+}
+
+run() {
+  [ -f /backups/config ] || restic init > /dev/null || return
+  # only removes locks of a killed run (same hostname, process gone)
+  restic unlock > /dev/null 2>&1
+  mkdir -p /tmp/db &&
+    mysqldump -h mysql -u "$MYSQL_USER" --single-transaction --no-tablespaces \
+      --add-drop-database --databases "$MYSQL_DATABASE" > /tmp/db/szczatki.sql &&
+    restic backup --host szczatki /tmp/db /data/originals /data/public | tail -1 || return
+  if [ "$1" = --prune ]; then
+    restic forget --prune --keep-daily 7 --keep-weekly 4 > /dev/null
+  fi
+}
+
+if result=$(run "$1"); then
+  log "backup ok, $result"
+else
+  log "backup FAILED"
+  exit 1
+fi
