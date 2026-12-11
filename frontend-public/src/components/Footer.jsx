@@ -5,7 +5,11 @@ export default function Footer() {
   // TODO address, email, socials, privacy note from settings
   return (
     <footer className="footer">
-      <p>{t('footer')}</p>
+      <div className="wrap cols">
+        <p>{t('footer.address')}</p>
+        <p>{t('footer.contact')}</p>
+        <p>{t('footer.privacy')}</p>
+      </div>
     </footer>
   )
 }

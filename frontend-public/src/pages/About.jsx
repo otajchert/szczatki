@@ -6,7 +6,7 @@ export default function About() {
   usePageTitle(t('nav.about'))
   return (
     <>
-      <h1>{t('nav.about')}</h1>
+      <h1 className="page">{t('nav.about')}</h1>
       <p>bla bla bla</p>
     </>
   )

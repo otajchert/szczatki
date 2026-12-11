@@ -5,7 +5,8 @@
     "events": "Wydarzenia",
     "gallery": "Galeria",
     "about": "O nas",
-    "language": "Język"
+    "language": "Język",
+    "menu": "Menu"
   },
   "pages": {
     "event": "Wydarzenie"
@@ -25,5 +26,9 @@
     "title": "Nie znaleziono strony",
     "home": "Wróć na stronę główną"
   },
-  "footer": "stopka"
+  "footer": {
+    "address": "adres",
+    "contact": "kontakt",
+    "privacy": "prywatność"
+  }
 }

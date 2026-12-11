@@ -13,15 +13,17 @@ export default function Home() {
 
   return (
     <>
-      <h1>Szczątki</h1>
+      <h1 className="sr-only">Szczątki</h1>
       {/* TODO featured event poster */}
-      <h2>{t('home.recent')}</h2>
-      {error && <p role="alert">{t('error')}</p>}
-      {data && data.recentWorks.length > 0 && <WorkTiles works={data.recentWorks} />}
-      {data && data.recentWorks.length === 0 && <p>{t('gallery.empty')}</p>}
-      <p>
-        <Link to={sectionPath(lang, 'gallery')}>{t('home.all')}</Link>
-      </p>
+      <section>
+        <h2 className="section">{t('home.recent')}</h2>
+        {error && <p role="alert">{t('error')}</p>}
+        {data && data.recentWorks.length > 0 && <WorkTiles works={data.recentWorks} />}
+        {data && data.recentWorks.length === 0 && <p>{t('gallery.empty')}</p>}
+        <p className="all">
+          <Link to={sectionPath(lang, 'gallery')}>{t('home.all')}</Link>
+        </p>
+      </section>
     </>
   )
 }

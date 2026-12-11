@@ -6,7 +6,7 @@ export default function Events() {
   usePageTitle(t('nav.events'))
   return (
     <>
-      <h1>{t('nav.events')}</h1>
+      <h1 className="page">{t('nav.events')}</h1>
       <p>lista wydarzeń</p>
     </>
   )

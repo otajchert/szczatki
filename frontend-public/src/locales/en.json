@@ -5,7 +5,8 @@
     "events": "Events",
     "gallery": "Gallery",
     "about": "About",
-    "language": "Language"
+    "language": "Language",
+    "menu": "Menu"
   },
   "pages": {
     "event": "Event"
@@ -25,5 +26,9 @@
     "title": "Page not found",
     "home": "Back to the home page"
   },
-  "footer": "footer"
+  "footer": {
+    "address": "address",
+    "contact": "contact",
+    "privacy": "privacy"
+  }
 }

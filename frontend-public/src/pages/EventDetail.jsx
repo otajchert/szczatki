@@ -8,7 +8,7 @@ export default function EventDetail() {
   usePageTitle(t('pages.event'))
   return (
     <>
-      <h1>{t('pages.event')}</h1>
+      <h1 className="page">{t('pages.event')}</h1>
       <p>{slug}</p>
     </>
   )
