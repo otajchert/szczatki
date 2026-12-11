@@ -109,7 +109,8 @@ class EventsTest {
 		assertEquals("trwa-od-wczoraj", events.featured().slug());
 
 		Lists lists = events.lists();
-		assertEquals(List.of("trwa-od-wczoraj", "trwa-od-dawna", "za-tydzien", "za-miesiac"), slugs(lists.current()));
+		// earliest start on top, the home page still features the one that opened last
+		assertEquals(List.of("trwa-od-dawna", "trwa-od-wczoraj", "za-tydzien", "za-miesiac"), slugs(lists.current()));
 		assertEquals(List.of("niedawno", "dawno"), slugs(lists.past()));
 	}
 

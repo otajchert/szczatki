@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, message, SAVED } from '../api.js'
 import { NAME_MISSING } from '../components/NewType.jsx'
-import { dates } from '../dates.js'
+import { dates, splitPast } from '../dates.js'
 
 export default function Types() {
   const [types, setTypes] = useState(null)
@@ -75,6 +75,16 @@ export default function Types() {
     load()
   }
 
+  const [current, past] = splitPast(events)
+
+  function eventOption(ev) {
+    return (
+      <option key={ev.id} value={ev.id}>
+        {ev.titlePl || ev.titleEn} ({dates(ev.startDate, ev.endDate)})
+      </option>
+    )
+  }
+
   const form = (
     <form className="inline" onSubmit={save}>
       <label>
@@ -119,11 +129,8 @@ export default function Types() {
               Wydarzenie
               <select value={eventId} onChange={(e) => setEventId(e.target.value)}>
                 <option value="">wszystkie prace</option>
-                {events.map((ev) => (
-                  <option key={ev.id} value={ev.id}>
-                    {ev.titlePl || ev.titleEn} ({dates(ev.startDate, ev.endDate)})
-                  </option>
-                ))}
+                {current.map(eventOption)}
+                {past.length > 0 && <optgroup label="Archiwum">{past.map(eventOption)}</optgroup>}
               </select>
             </label>
           )}

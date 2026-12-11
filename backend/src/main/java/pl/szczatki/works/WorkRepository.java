@@ -41,8 +41,7 @@ public interface WorkRepository extends JpaRepository<Work, UUID> {
 
 	// filter values: only those with a visible work
 	@Query("""
-			select e from Event e where e.id in (select e2.id from Work w join w.events e2 where w.mainMediaId is not null)
-			order by e.startDate desc, e.createdAt desc""")
+			select e from Event e where e.id in (select e2.id from Work w join w.events e2 where w.mainMediaId is not null)""")
 	List<Event> eventsWithVisibleWorks();
 
 	@Query("select distinct w.year from Work w where w.mainMediaId is not null order by w.year desc")

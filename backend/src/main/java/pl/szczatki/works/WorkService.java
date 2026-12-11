@@ -176,9 +176,10 @@ public class WorkService {
 
 	@Transactional(readOnly = true)
 	public Filters filters() {
+		LocalDate today = LocalDate.ofInstant(clock.instant(), zone);
 		return new Filters(
-				works.eventsWithVisibleWorks().stream()
-						.map(e -> new EventOption(e.getSlug(), e.getTitlePl(), e.getTitleEn())).toList(),
+				EventService.ordered(works.eventsWithVisibleWorks(), today).all().stream()
+						.map(e -> new EventOption(e.getSlug(), e.getTitlePl(), e.getTitleEn(), e.status(today))).toList(),
 				works.yearsWithVisibleWorks(),
 				works.authorsWithVisibleWorks().stream().map(a -> new AuthorOption(a.getId(), a.getName())).toList());
 	}

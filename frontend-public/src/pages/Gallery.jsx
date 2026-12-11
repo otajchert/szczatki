@@ -7,16 +7,24 @@ import { useLang } from '../routes.js'
 import useApi from '../useApi.js'
 import usePageTitle from '../usePageTitle.js'
 
+function option([value, label]) {
+  return (
+    <option key={value} value={value}>
+      {label}
+    </option>
+  )
+}
+
 // same names in both languages, so PL/EN keeps them
 const KEYS = ['event', 'year', 'author']
 
 // last gallery state for Back, memory only (gone after reload)
 let saved = null
 
-// [value, label] for each dropdown
+// [value, label, past] for each dropdown
 function choices(f, lang) {
   return {
-    event: f.events.map((e) => [e.slug, pick(e, 'title', lang)[0]]),
+    event: f.events.map((e) => [e.slug, pick(e, 'title', lang)[0], e.status === 'PAST']),
     year: f.years.map((y) => [String(y), String(y)]),
     author: f.authors.map((a) => [a.id, a.name]),
   }
@@ -112,11 +120,10 @@ export default function Gallery() {
               {t(`gallery.filter.${key}`)}
               <select value={active[key] || ''} onChange={(e) => choose(key, e.target.value)}>
                 <option value="">{t(key === 'author' ? 'gallery.allAuthors' : 'gallery.all')}</option>
-                {options[key].map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
+                {options[key].filter((o) => !o[2]).map(option)}
+                {options[key].some((o) => o[2]) && (
+                  <optgroup label={t('events.past')}>{options[key].filter((o) => o[2]).map(option)}</optgroup>
+                )}
               </select>
             </label>
           ))}

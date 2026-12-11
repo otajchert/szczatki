@@ -5,7 +5,7 @@ import AuthorsInput from '../components/AuthorsInput.jsx'
 import MarkdownHelp from '../components/MarkdownHelp.jsx'
 import NewType from '../components/NewType.jsx'
 import Photos from '../components/Photos.jsx'
-import { dates } from '../dates.js'
+import { dates, splitPast } from '../dates.js'
 
 const EMPTY = {
   titlePl: '',
@@ -150,6 +150,17 @@ function WorkForm({ id }) {
     }
   }
 
+  const [current, past] = splitPast(events)
+
+  function eventCheck(ev) {
+    return (
+      <label key={ev.id}>
+        <input type="checkbox" checked={work.eventIds.includes(ev.id)} onChange={() => toggleEvent(ev.id)} />
+        {ev.titlePl || ev.titleEn} <span className="hint">{dates(ev.startDate, ev.endDate)}</span>
+      </label>
+    )
+  }
+
   if (!work) {
     return error ? <p role="alert" className="error">{error}</p> : null
   }
@@ -229,12 +240,9 @@ function WorkForm({ id }) {
         <fieldset className="checks">
           <legend>Wydarzenia</legend>
           {events.length === 0 && <p className="hint">Nie ma jeszcze wydarzeń.</p>}
-          {events.map((ev) => (
-            <label key={ev.id}>
-              <input type="checkbox" checked={work.eventIds.includes(ev.id)} onChange={() => toggleEvent(ev.id)} />
-              {ev.titlePl || ev.titleEn} <span className="hint">{dates(ev.startDate, ev.endDate)}</span>
-            </label>
-          ))}
+          {current.map(eventCheck)}
+          {past.length > 0 && <p className="hint group">Archiwum</p>}
+          {past.map(eventCheck)}
         </fieldset>
         {fields.includes('events') && <p className="error">Lista wydarzeń się zmieniła. Odśwież stronę.</p>}
 

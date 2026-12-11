@@ -31,7 +31,7 @@ export default function Panel({ user, onLogout }) {
         <NavLink to="/o-nas">O nas</NavLink>
         <NavLink to="/ustawienia">Ustawienia</NavLink>
         <NavLink to="/zmien-haslo">Zmień hasło</NavLink>
-        <button type="button" className="link" onClick={logout}>
+        <button type="button" className="link logout" onClick={logout}>
           Wyloguj
         </button>
       </nav>

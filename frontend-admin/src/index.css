@@ -29,6 +29,25 @@ body {
   font-weight: 600;
 }
 
+/* away from the rest, on the right */
+.menu .logout {
+  margin-left: auto;
+}
+
+/* "Archiwum" line between current and past events */
+.list .group th {
+  padding-top: 1.5rem;
+  font-size: 0.9rem;
+  color: #555;
+  background: #f4f4f4;
+}
+
+.checks p.group {
+  margin: 0.5rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid #ccc;
+}
+
 .admin {
   max-width: 26rem;
   margin: 2rem auto;

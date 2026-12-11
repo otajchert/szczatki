@@ -3,6 +3,7 @@ package pl.szczatki.works;
 import java.util.List;
 import java.util.UUID;
 
+import pl.szczatki.events.Event;
 import pl.szczatki.events.EventJson;
 import pl.szczatki.media.ImageView;
 
@@ -49,7 +50,8 @@ public final class WorkJson {
 	public record Filters(List<EventOption> events, List<Integer> years, List<AuthorOption> authors) {
 	}
 
-	public record EventOption(String slug, String titlePl, String titleEn) {
+	// status: past ones go under "Archiwum" in the dropdown
+	public record EventOption(String slug, String titlePl, String titleEn, Event.Status status) {
 	}
 
 	public record AuthorOption(UUID id, String name) {

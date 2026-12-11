@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,21 +58,24 @@ public class EventService {
 		this.zone = businessZone;
 	}
 
-	record Ordered(List<Event> current, List<Event> past) {
+	public record Ordered(List<Event> current, List<Event> past) {
+
+		public List<Event> all() {
+			return Stream.concat(current.stream(), past.stream()).toList();
+		}
 	}
 
-	// current = ongoing (latest started first), then upcoming (soonest first); past = latest ended first
-	static Ordered ordered(Collection<Event> all, LocalDate today) {
-		List<Event> current = new ArrayList<>();
-		all.stream().filter(e -> e.status(today) == Status.ONGOING).sorted(BY_START.reversed()).forEach(current::add);
-		all.stream().filter(e -> e.status(today) == Status.UPCOMING).sorted(BY_START).forEach(current::add);
+	// the order of events everywhere: ongoing and upcoming by start, earliest first (so ongoing on top),
+	// then past, latest ended first
+	public static Ordered ordered(Collection<Event> all, LocalDate today) {
+		List<Event> current = all.stream().filter(e -> e.status(today) != Status.PAST).sorted(BY_START).toList();
 		List<Event> past = all.stream().filter(e -> e.status(today) == Status.PAST).sorted(BY_END.reversed()).toList();
 		return new Ordered(current, past);
 	}
 
-	// newest start first
+	// work page links, same order as everywhere
 	public static List<Link> links(Collection<Event> list, LocalDate today) {
-		return list.stream().sorted(BY_START.reversed())
+		return ordered(list, today).all().stream()
 				.map(e -> new Link(e.getSlug(), e.getTitlePl(), e.getTitleEn(), e.status(today))).toList();
 	}
 
@@ -86,11 +90,13 @@ public class EventService {
 
 	// ongoing -> next upcoming -> latest past -> none
 	@Transactional(readOnly = true)
+	// home: the ongoing one that opened last, else the next upcoming, else the last past
 	public Tile featured() {
 		LocalDate today = today();
 		Ordered o = ordered(events.findAll(), today);
-		List<Event> first = !o.current().isEmpty() ? o.current() : o.past();
-		return first.isEmpty() ? null : tiles(first.subList(0, 1), today).get(0);
+		Event first = o.current().stream().filter(e -> e.status(today) == Status.ONGOING).max(BY_START)
+				.orElse(!o.current().isEmpty() ? o.current().get(0) : o.past().isEmpty() ? null : o.past().get(0));
+		return first == null ? null : tiles(List.of(first), today).get(0);
 	}
 
 	@Transactional(readOnly = true)
@@ -107,7 +113,7 @@ public class EventService {
 	@Transactional(readOnly = true)
 	public List<AdminItem> adminList() {
 		LocalDate today = today();
-		List<Event> all = events.findAll().stream().sorted(BY_START.reversed()).toList();
+		List<Event> all = ordered(events.findAll(), today).all();
 		Map<UUID, Media> posters = posters(all);
 		Map<UUID, Long> counts = works.countPerEvent();
 		return all.stream().map(e -> {

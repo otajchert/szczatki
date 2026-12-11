@@ -11,4 +11,9 @@ export function dates(start, end) {
   return end ? FORMAT.formatRange(day(start), day(end)) : FORMAT.format(day(start))
 }
 
+// events come sorted from the backend: current first, then past
+export function splitPast(events) {
+  return [events.filter((e) => e.status !== 'PAST'), events.filter((e) => e.status === 'PAST')]
+}
+
 export const STATUS = { ONGOING: 'trwa', UPCOMING: 'nadchodzące', PAST: 'minione' }
