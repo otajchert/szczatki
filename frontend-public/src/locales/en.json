@@ -6,7 +6,8 @@
     "gallery": "Gallery",
     "about": "About",
     "language": "Language",
-    "menu": "Menu"
+    "menu": "Menu",
+    "dark": "Dark mode"
   },
   "gallery": {
     "more": "Load more",

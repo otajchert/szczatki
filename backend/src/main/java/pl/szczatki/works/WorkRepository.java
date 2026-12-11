@@ -39,6 +39,10 @@ public interface WorkRepository extends JpaRepository<Work, UUID> {
 	@Query("select e.id, count(w) from Work w join w.events e group by e.id")
 	List<Object[]> countPerEvent();
 
+	// [work id, event id], for the admin list
+	@Query("select w.id, e.id from Work w join w.events e")
+	List<Object[]> eventLinks();
+
 	// [type id, count]
 	@Query("select w.type.id, count(w) from Work w group by w.type.id")
 	List<Object[]> countPerType();

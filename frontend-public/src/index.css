@@ -1,5 +1,30 @@
 /* design A "Biała ściana": one typeface, no frames, works shown whole */
 
+:root {
+  color-scheme: light;
+  --fg: #000;
+  --bg: #fff;
+  --muted: #767676;
+}
+
+/* dark: chosen with the button in the top bar */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --fg: #f2f2f2;
+  --bg: #111;
+  --muted: #999;
+}
+
+/* system setting, until the header has set data-theme */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --fg: #f2f2f2;
+    --bg: #111;
+    --muted: #999;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -8,8 +33,8 @@ html {
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 16px;
   line-height: 1.5;
-  color: #000;
-  background: #fff;
+  color: var(--fg);
+  background: var(--bg);
 }
 
 body {
@@ -70,22 +95,22 @@ main.wrap {
 
 .bar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 2rem;
   padding-top: 2rem;
   padding-bottom: 2rem;
 }
 
-.logo {
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.logo img {
+  display: block;
+  width: auto;
+  height: 3rem;
 }
 
 .nav {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 3rem;
 }
 
@@ -106,11 +131,28 @@ a.active {
 }
 
 .langs {
-  color: #767676;
+  color: var(--muted);
+}
+
+.theme {
+  display: flex;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.theme svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
 
 .lang.active {
-  color: #000;
+  color: var(--fg);
 }
 
 .burger {
@@ -133,7 +175,7 @@ a.active {
   display: block;
   width: 1.5rem;
   height: 2px;
-  background: #000;
+  background: var(--fg);
 }
 
 .burger summary span {
@@ -164,7 +206,16 @@ a.active {
   padding: 0.5rem clamp(1.25rem, 4vw, 4rem) 2rem;
   font-size: 1.5rem;
   line-height: 2.2;
-  background: #fff;
+  background: var(--bg);
+}
+
+.burger .theme {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.burger .theme svg {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 /* headings */
@@ -180,7 +231,7 @@ a.active {
   margin: 0 0 2.5rem;
   font-size: 1rem;
   font-weight: 400;
-  color: #767676;
+  color: var(--muted);
 }
 
 /* works stand on one line, whole, never cropped */
@@ -228,7 +279,7 @@ a.active {
 
 .y {
   display: block;
-  color: #767676;
+  color: var(--muted);
 }
 
 .all {
@@ -244,21 +295,21 @@ a.active {
 .more button {
   padding: 0.75rem 2.25rem;
   font: inherit;
-  color: #000;
-  background: #fff;
-  border: 1px solid #000;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--fg);
   cursor: pointer;
 }
 
 .more button:hover {
-  color: #fff;
-  background: #000;
+  color: var(--bg);
+  background: var(--fg);
 }
 
 .more button:disabled {
-  color: #767676;
-  background: #fff;
-  border-color: #767676;
+  color: var(--muted);
+  background: var(--bg);
+  border-color: var(--muted);
   cursor: default;
 }
 
@@ -297,7 +348,7 @@ a.active {
 }
 
 .thumbs button[aria-pressed='true'] {
-  border-color: #000;
+  border-color: var(--fg);
 }
 
 .info {
@@ -340,7 +391,7 @@ a.active {
 
 .notice {
   font-style: italic;
-  color: #767676;
+  color: var(--muted);
 }
 
 /* events */
@@ -348,7 +399,7 @@ a.active {
 .label {
   display: block;
   margin: 0 0 0.25rem;
-  color: #767676;
+  color: var(--muted);
 }
 
 /* poster left, text next to it at the bottom, like a label on a wall */
@@ -422,7 +473,6 @@ a.active {
 }
 
 .ev-list .is-past img,
-.featured.is-past img,
 .event.is-past .main-image img {
   filter: grayscale(100%);
 }
@@ -449,7 +499,7 @@ a.active {
   padding-top: 3rem;
   padding-bottom: 3rem;
   font-size: 0.875rem;
-  color: #767676;
+  color: var(--muted);
 }
 
 .cols p {
@@ -457,7 +507,7 @@ a.active {
 }
 
 .cols a {
-  color: #000;
+  color: var(--fg);
 }
 
 /* tablet and phone */
@@ -469,8 +519,11 @@ a.active {
 }
 
 @media (max-width: 760px) {
+  .logo img {
+    height: 2.5rem;
+  }
+
   .bar {
-    align-items: center;
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
   }

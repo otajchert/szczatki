@@ -1,10 +1,17 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { api, message, SAVED } from '../api.js'
-
-const NAME_MISSING = 'Wpisz nazwę w co najmniej jednym języku.'
+import { NAME_MISSING } from '../components/NewType.jsx'
+import { dates } from '../dates.js'
 
 export default function Types() {
   const [types, setTypes] = useState(null)
+  const [works, setWorks] = useState(null)
+  const [events, setEvents] = useState([])
+  // '' = all works, else only works of that event
+  const [eventId, setEventId] = useState('')
+  // types with their works listed below
+  const [open, setOpen] = useState([])
   // null = nothing open, 'new' = add form, id = editing that type
   const [editing, setEditing] = useState(null)
   const [names, setNames] = useState({ namePl: '', nameEn: '' })
@@ -17,9 +24,25 @@ export default function Types() {
       .catch((err) => setError(message(err)))
   }
 
-  useEffect(load, [])
+  useEffect(() => {
+    load()
+    api('works')
+      .then(setWorks)
+      .catch((err) => setError(message(err)))
+    api('events')
+      .then(setEvents)
+      .catch((err) => setError(message(err)))
+  }, [])
 
-  function open(type) {
+  function worksOf(type) {
+    return works.filter((w) => w.typeId === type.id && (!eventId || w.eventIds.includes(eventId)))
+  }
+
+  function toggle(id) {
+    setOpen((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
+  }
+
+  function edit(type) {
     setEditing(type ? type.id : 'new')
     setNames({ namePl: type?.namePl || '', nameEn: type?.nameEn || '' })
     setError('')
@@ -81,7 +104,7 @@ export default function Types() {
         form
       ) : (
         <p>
-          <button type="button" onClick={() => open(null)}>
+          <button type="button" onClick={() => edit(null)}>
             Dodaj typ
           </button>
         </p>
@@ -89,42 +112,83 @@ export default function Types() {
       {error && <p role="alert" className="error">{error}</p>}
       {saved && <p role="status" className="notice">{SAVED}</p>}
       {types?.length === 0 && <p>Nie ma jeszcze typów.</p>}
-      {types?.length > 0 && (
-        <table className="list">
-          <thead>
-            <tr>
-              <th>Nazwa PL</th>
-              <th>Nazwa EN</th>
-              <th>Prace</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {types.map((t) =>
-              editing === t.id ? (
-                <tr key={t.id}>
-                  <td colSpan={4}>{form}</td>
-                </tr>
-              ) : (
-                <tr key={t.id}>
-                  <td>{t.namePl}</td>
-                  <td lang="en">{t.nameEn}</td>
-                  <td>{t.workCount}</td>
-                  <td className="actions">
-                    <button type="button" className="link" onClick={() => open(t)}>
-                      Edytuj
-                    </button>
-                    {t.workCount === 0 && (
-                      <button type="button" className="link" onClick={() => remove(t)}>
-                        Usuń
-                      </button>
+      {types?.length > 0 && works && (
+        <>
+          {events.length > 0 && (
+            <label className="filter">
+              Wydarzenie
+              <select value={eventId} onChange={(e) => setEventId(e.target.value)}>
+                <option value="">wszystkie prace</option>
+                {events.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    {ev.titlePl || ev.titleEn} ({dates(ev.startDate, ev.endDate)})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <table className="list">
+            <thead>
+              <tr>
+                <th>Nazwa PL</th>
+                <th>Nazwa EN</th>
+                <th>Prace</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {types.map((t) => {
+                const list = worksOf(t)
+                const isOpen = open.includes(t.id)
+                return (
+                  <Fragment key={t.id}>
+                    {editing === t.id ? (
+                      <tr>
+                        <td colSpan={4}>{form}</td>
+                      </tr>
+                    ) : (
+                      <tr>
+                        <td>
+                          <button type="button" className="link" aria-expanded={isOpen} onClick={() => toggle(t.id)}>
+                            {isOpen ? '▾' : '▸'} {t.namePl || t.nameEn}
+                          </button>
+                        </td>
+                        <td lang="en">{t.nameEn}</td>
+                        <td>{list.length}</td>
+                        <td className="actions">
+                          <button type="button" className="link" onClick={() => edit(t)}>
+                            Edytuj
+                          </button>
+                          {t.workCount === 0 && (
+                            <button type="button" className="link" onClick={() => remove(t)}>
+                              Usuń
+                            </button>
+                          )}
+                        </td>
+                      </tr>
                     )}
-                  </td>
-                </tr>
-              ),
-            )}
-          </tbody>
-        </table>
+                    {isOpen && (
+                      <tr className="sub">
+                        <td colSpan={4}>
+                          {list.length === 0 && <span className="hint">Brak prac.</span>}
+                          {list.length > 0 && (
+                            <ul>
+                              {list.map((w) => (
+                                <li key={w.id}>
+                                  <Link to={`/prace/${w.id}`}>{w.titlePl || w.titleEn}</Link> {w.year}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                )
+              })}
+            </tbody>
+          </table>
+        </>
       )}
     </>
   )

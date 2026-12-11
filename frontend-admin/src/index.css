@@ -160,14 +160,16 @@ button.danger {
 
 .buttons,
 .actions,
-form.inline {
+form.inline,
+.new-type {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1rem;
 }
 
-form.inline {
+form.inline,
+.new-type {
   flex-direction: row;
   align-items: flex-end;
   max-width: none;
@@ -190,6 +192,20 @@ table.list {
   padding: 0.5rem;
   border-bottom: 1px solid #ddd;
   text-align: left;
+}
+
+/* works of a type, opened by clicking its name */
+.list .sub td {
+  background: #f6f6f6;
+}
+
+.sub ul {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.filter {
+  margin-bottom: 1rem;
 }
 
 .list .thumb-col {

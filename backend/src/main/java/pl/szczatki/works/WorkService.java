@@ -67,10 +67,15 @@ public class WorkService {
 		List<Work> all = works.findAllByOrderByCreatedAtDescIdDesc();
 		Map<UUID, Long> counts = counts(media.countPerOwner(Media.WORK));
 		Map<UUID, Media> mains = mainImages(all);
+		Map<UUID, List<UUID>> linked = new HashMap<>();
+		for (Object[] row : works.eventLinks()) {
+			linked.computeIfAbsent((UUID) row[0], k -> new ArrayList<>()).add((UUID) row[1]);
+		}
 		return all.stream().map(w -> {
 			Media main = mains.get(w.getMainMediaId());
 			return new AdminItem(w.getId(), w.getSlug(), w.getTitlePl(), w.getTitleEn(), w.getYear(),
-					counts.getOrDefault(w.getId(), 0L), main == null ? null : Images.url(main.getId(), 400));
+					counts.getOrDefault(w.getId(), 0L), main == null ? null : Images.url(main.getId(), 400),
+					w.getType().getId(), linked.getOrDefault(w.getId(), List.of()));
 		}).toList();
 	}
 

@@ -36,7 +36,7 @@ function Featured({ event }) {
   const to = sectionPath(lang, 'events', event.slug)
   const [title] = pick(event, 'title', lang)
   return (
-    <section className={event.status === 'PAST' ? 'featured is-past' : 'featured'}>
+    <section className="featured">
       {event.poster && (
         <Link to={to} className="poster" tabIndex={-1}>
           <img

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api, message, SAVED } from '../api.js'
 import AuthorsInput from '../components/AuthorsInput.jsx'
 import MarkdownHelp from '../components/MarkdownHelp.jsx'
+import NewType from '../components/NewType.jsx'
 import Photos from '../components/Photos.jsx'
 import { dates } from '../dates.js'
 
@@ -88,6 +89,14 @@ function WorkForm({ id }) {
 
   function set(name) {
     return (e) => setWork((w) => ({ ...w, [name]: e.target.value }))
+  }
+
+  // new type from the form: reload the list (keeps its order), pick it
+  function addedType(type) {
+    setWork((w) => ({ ...w, typeId: String(type.id) }))
+    api('types')
+      .then(setTypes)
+      .catch((err) => setError(message(err)))
   }
 
   function toggleEvent(eventId) {
@@ -206,12 +215,8 @@ function WorkForm({ id }) {
             ))}
           </select>
         </label>
-        {types?.length === 0 && (
-          <p className="hint">
-            Najpierw dodaj typ w <Link to="/typy-prac">Typy prac</Link>.
-          </p>
-        )}
         {fields.includes('type') && <p className="error">Wybierz typ</p>}
+        <NewType onAdded={addedType} />
 
         <AuthorsInput value={work.authors} onChange={(authors) => setWork((w) => ({ ...w, authors }))} names={names} />
         {fields.includes('authors') && <p className="error">Dodaj co najmniej jednego autora</p>}
