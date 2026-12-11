@@ -47,11 +47,13 @@ function Featured({ event }) {
           />
         </Link>
       )}
-      {event.status === 'ONGOING' && <p className="label">{t('events.now')}</p>}
-      <h2>
-        <Link to={to}>{title}</Link>
-      </h2>
-      <p>{line(dates(event.startDate, event.endDate, lang), event.venueName)}</p>
+      <div>
+        {event.status === 'ONGOING' && <p className="label">{t('events.now')}</p>}
+        <h2>
+          <Link to={to}>{title}</Link>
+        </h2>
+        <p>{line(dates(event.startDate, event.endDate, lang), event.venueName)}</p>
+      </div>
     </section>
   )
 }

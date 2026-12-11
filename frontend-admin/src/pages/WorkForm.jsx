@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api, message, SAVED } from '../api.js'
 import AuthorsInput from '../components/AuthorsInput.jsx'
+import MarkdownHelp from '../components/MarkdownHelp.jsx'
 import Photos from '../components/Photos.jsx'
 import { dates } from '../dates.js'
 
@@ -154,7 +155,7 @@ function WorkForm({ id }) {
           </a>
         </p>
       )}
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate className="wide">
         <div className="tabs">
           {LANGS.map(([l, label]) => (
             <button type="button" key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
@@ -163,29 +164,29 @@ function WorkForm({ id }) {
             </button>
           ))}
         </div>
-        <div className="tab" lang={lang.toLowerCase()}>
-          <label>
-            Tytuł
-            <input value={work['title' + lang]} onChange={set('title' + lang)} maxLength={200} />
-          </label>
-          {fields.includes('title') && <p className="error">Wpisz tytuł w co najmniej jednym języku</p>}
-          <label>
-            Opis
-            <textarea
-              rows={8}
-              value={work['description' + lang]}
-              onChange={set('description' + lang)}
-              maxLength={20000}
-              aria-describedby="md-hint"
-            />
-          </label>
-          <p id="md-hint" className="hint">
-            Formatowanie: **pogrubienie**, *kursywa*, [tekst linku](https://…), pusta linia = nowy akapit
-          </p>
-          <label>
-            Technika
-            <input value={work['technique' + lang]} onChange={set('technique' + lang)} maxLength={200} />
-          </label>
+        <div className="tab">
+          <div className="tab-fields" lang={lang.toLowerCase()}>
+            <label>
+              Tytuł
+              <input value={work['title' + lang]} onChange={set('title' + lang)} maxLength={200} />
+            </label>
+            {fields.includes('title') && <p className="error">Wpisz tytuł w co najmniej jednym języku</p>}
+            <label>
+              Opis
+              <textarea
+                rows={10}
+                value={work['description' + lang]}
+                onChange={set('description' + lang)}
+                maxLength={20000}
+                aria-describedby="md-hint"
+              />
+            </label>
+            <label>
+              Technika
+              <input value={work['technique' + lang]} onChange={set('technique' + lang)} maxLength={200} />
+            </label>
+          </div>
+          <MarkdownHelp />
         </div>
 
         <label>

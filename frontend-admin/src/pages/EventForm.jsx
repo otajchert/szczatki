@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api, message, SAVED } from '../api.js'
+import MarkdownHelp from '../components/MarkdownHelp.jsx'
 
 const EMPTY = {
   titlePl: '',
@@ -21,6 +22,9 @@ const LANGS = [
 ]
 
 const MAX_BYTES = 25_000_000
+
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
+const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'))
 
 // api -> form state, null -> ''
 function toForm(e) {
@@ -45,8 +49,13 @@ function EventForm({ id }) {
   const [lang, setLang] = useState('Pl')
   const [fields, setFields] = useState([])
   const [error, setError] = useState('')
+  const [posterError, setPosterError] = useState(location.state?.posterError || '')
   const [saved, setSaved] = useState(Boolean(location.state?.saved))
   const [busy, setBusy] = useState(false)
+  // chosen poster, sent after the event is saved
+  const [file, setFile] = useState(null)
+  const [preview, setPreview] = useState(null)
+  const fileInput = useRef(null)
 
   useEffect(() => {
     if (!id) return
@@ -64,6 +73,12 @@ function EventForm({ id }) {
     return (e) => setEvent((ev) => ({ ...ev, [name]: e.target.value }))
   }
 
+  // "18:30" <-> two selects, no hour = no time
+  const [hour, minute] = /^\d{2}:\d{2}$/.test(event?.timeInfo) ? event.timeInfo.split(':') : ['', '']
+  function setTime(h, m) {
+    setEvent((ev) => ({ ...ev, timeInfo: h ? `${h}:${m || '00'}` : '' }))
+  }
+
   // tab gets ⚠ when its title or description is empty but the other language has it
   function missing(l) {
     const other = l === 'Pl' ? 'En' : 'Pl'
@@ -71,25 +86,81 @@ function EventForm({ id }) {
     return empty('title') || empty('description')
   }
 
+  function choose(e) {
+    const chosen = e.target.files[0]
+    setPosterError('')
+    if (!chosen) return
+    if (chosen.size > MAX_BYTES) {
+      // don't send 100 MB just to hear it's too big
+      setPosterError(`${chosen.name}: ${message(new Error('IMAGE_TOO_LARGE'))}`)
+      clearFile()
+      return
+    }
+    setFile(chosen)
+    // data: url, the csp doesn't allow blob:
+    const reader = new FileReader()
+    reader.onload = () => setPreview(reader.result)
+    reader.readAsDataURL(chosen)
+  }
+
+  function clearFile() {
+    setFile(null)
+    setPreview(null)
+    if (fileInput.current) fileInput.current.value = ''
+  }
+
+  async function removePoster() {
+    if (file) {
+      clearFile()
+      return
+    }
+    if (!window.confirm('Usunąć plakat?')) return
+    setPosterError('')
+    try {
+      await api(`events/${id}/poster`, { method: 'DELETE' })
+      setPoster(null)
+    } catch (err) {
+      setPosterError(message(err))
+    }
+  }
+
   async function submit(e) {
     e.preventDefault()
     setBusy(true)
     setFields([])
     setError('')
+    setPosterError('')
     setSaved(false)
+    let res
     try {
-      const res = await api(id ? `events/${id}` : 'events', { method: id ? 'PUT' : 'POST', body: event })
-      if (!id) {
-        // poster can be added from here on
-        navigate(`/wydarzenia/${res.id}`, { replace: true, state: { saved: true } })
-        return
-      }
-      setEvent(toForm(res))
-      setSaved(true)
+      res = await api(id ? `events/${id}` : 'events', { method: id ? 'PUT' : 'POST', body: event })
     } catch (err) {
       if (err.message === 'VALIDATION' && err.fields.length) setFields(err.fields)
       else setError(message(err))
+      setBusy(false)
+      return
     }
+
+    // event is saved, now the poster (a few seconds)
+    let uploadError = ''
+    if (file) {
+      try {
+        const body = new FormData()
+        body.append('file', file)
+        setPoster(await api(`events/${res.id}/poster`, { method: 'POST', body }))
+        clearFile()
+      } catch (err) {
+        uploadError = `${file.name}: ${message(err)}`
+      }
+    }
+
+    if (!id) {
+      navigate(`/wydarzenia/${res.id}`, { replace: true, state: { saved: true, posterError: uploadError } })
+      return
+    }
+    setEvent(toForm(res))
+    setPosterError(uploadError)
+    setSaved(true)
     setBusy(false)
   }
 
@@ -107,6 +178,8 @@ function EventForm({ id }) {
     return error ? <p role="alert" className="error">{error}</p> : null
   }
 
+  const shown = preview || poster?.w400
+
   return (
     <>
       <h1>{id ? event.titlePl || event.titleEn || 'Wydarzenie' : 'Nowe wydarzenie'}</h1>
@@ -117,7 +190,7 @@ function EventForm({ id }) {
           </a>
         </p>
       )}
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate className="wide">
         <div className="tabs">
           {LANGS.map(([l, label]) => (
             <button type="button" key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
@@ -126,25 +199,25 @@ function EventForm({ id }) {
             </button>
           ))}
         </div>
-        <div className="tab" lang={lang.toLowerCase()}>
-          <label>
-            Tytuł
-            <input value={event['title' + lang]} onChange={set('title' + lang)} maxLength={200} />
-          </label>
-          {fields.includes('title') && <p className="error">Wpisz tytuł w co najmniej jednym języku</p>}
-          <label>
-            Opis
-            <textarea
-              rows={8}
-              value={event['description' + lang]}
-              onChange={set('description' + lang)}
-              maxLength={20000}
-              aria-describedby="md-hint"
-            />
-          </label>
-          <p id="md-hint" className="hint">
-            Formatowanie: **pogrubienie**, *kursywa*, [tekst linku](https://…), pusta linia = nowy akapit
-          </p>
+        <div className="tab">
+          <div className="tab-fields" lang={lang.toLowerCase()}>
+            <label>
+              Tytuł
+              <input value={event['title' + lang]} onChange={set('title' + lang)} maxLength={200} />
+            </label>
+            {fields.includes('title') && <p className="error">Wpisz tytuł w co najmniej jednym języku</p>}
+            <label>
+              Opis
+              <textarea
+                rows={10}
+                value={event['description' + lang]}
+                onChange={set('description' + lang)}
+                maxLength={20000}
+                aria-describedby="md-hint"
+              />
+            </label>
+          </div>
+          <MarkdownHelp />
         </div>
 
         <label>
@@ -161,10 +234,25 @@ function EventForm({ id }) {
           <p className="error">Data zakończenia nie może być wcześniejsza niż data rozpoczęcia</p>
         )}
 
-        <label>
-          Godzina (np. 18:00)
-          <input value={event.timeInfo} onChange={set('timeInfo')} maxLength={100} />
-        </label>
+        <fieldset>
+          <legend>Godzina (opcjonalnie)</legend>
+          <div className="time">
+            <select aria-label="Godzina" value={hour} onChange={(e) => setTime(e.target.value, minute)}>
+              <option value="">–</option>
+              {HOURS.map((h) => (
+                <option key={h}>{h}</option>
+              ))}
+            </select>
+            :
+            <select aria-label="Minuty" value={minute} onChange={(e) => setTime(hour, e.target.value)} disabled={!hour}>
+              {!hour && <option value="">–</option>}
+              {MINUTES.map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+          </div>
+        </fieldset>
+
         <label>
           Miejsce
           <input value={event.venueName} onChange={set('venueName')} maxLength={200} />
@@ -179,26 +267,39 @@ function EventForm({ id }) {
         </label>
         {fields.includes('externalUrl') && <p className="error">Link musi zaczynać się od http:// lub https://</p>}
 
-        {error && <p role="alert" className="error">{error}</p>}
-        {saved && <p role="status" className="notice">{SAVED}</p>}
-        <div className="buttons">
-          <button disabled={busy}>Zapisz</button>
-          <Link to="/wydarzenia">Anuluj</Link>
-          {id && (
-            <button type="button" className="danger" onClick={remove}>
-              Usuń
+        <fieldset className="stack">
+          <legend>Plakat (opcjonalnie)</legend>
+          {shown && <img src={shown} alt="" className="poster-preview" />}
+          {file && <p className="hint">{file.name} – zostanie dodany po kliknięciu „Zapisz”.</p>}
+          <label>
+            {shown ? 'Zmień plakat' : 'Dodaj plakat'}
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={choose}
+              aria-describedby="poster-hint"
+            />
+          </label>
+          <p id="poster-hint" className="hint">
+            JPG, PNG lub WebP, maks. 25 MB.
+          </p>
+          {shown && (
+            <button type="button" className="link" onClick={removePoster}>
+              Usuń plakat
             </button>
           )}
-        </div>
-      </form>
+          {posterError && (
+            <p role="alert" className="error">
+              {posterError}
+            </p>
+          )}
+        </fieldset>
 
-      {id && <Poster eventId={id} poster={poster} setPoster={setPoster} />}
-
-      {id && (
-        <section>
-          <h2>Prace</h2>
+        <fieldset className="stack">
+          <legend>Prace</legend>
           {works.length === 0 ? (
-            <p>Brak powiązanych prac. Połącz je w formularzu pracy.</p>
+            <p className="hint">Brak powiązanych prac. Połącz je w formularzu pracy.</p>
           ) : (
             <ul>
               {works.map((w) => (
@@ -208,78 +309,20 @@ function EventForm({ id }) {
               ))}
             </ul>
           )}
-        </section>
-      )}
-    </>
-  )
-}
+        </fieldset>
 
-function Poster({ eventId, poster, setPoster }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function upload(e) {
-    const file = e.target.files[0]
-    e.target.value = ''
-    if (!file) return
-    setError('')
-    setBusy(true)
-    try {
-      if (file.size > MAX_BYTES) throw new Error('IMAGE_TOO_LARGE')
-      const body = new FormData()
-      body.append('file', file)
-      setPoster(await api(`events/${eventId}/poster`, { method: 'POST', body }))
-    } catch (err) {
-      setError(`${file.name}: ${message(err)}`)
-    }
-    setBusy(false)
-  }
-
-  async function remove() {
-    if (!window.confirm('Usunąć plakat?')) return
-    setError('')
-    try {
-      await api(`events/${eventId}/poster`, { method: 'DELETE' })
-      setPoster(null)
-    } catch (err) {
-      setError(message(err))
-    }
-  }
-
-  return (
-    <section>
-      <h2>Plakat</h2>
-      {poster && (
-        <ul className="photos">
-          <li>
-            <a href={poster.w2000} target="_blank" rel="noreferrer">
-              <img src={poster.w400} alt="" />
-            </a>
-            <button type="button" className="link" onClick={remove}>
-              Usuń plakat
+        {error && <p role="alert" className="error">{error}</p>}
+        {saved && <p role="status" className="notice">{SAVED}</p>}
+        <div className="buttons">
+          <button disabled={busy}>{busy && file ? 'Zapisywanie…' : 'Zapisz'}</button>
+          <Link to="/wydarzenia">Anuluj</Link>
+          {id && (
+            <button type="button" className="danger" onClick={remove}>
+              Usuń
             </button>
-          </li>
-        </ul>
-      )}
-      <label>
-        {poster ? 'Zmień plakat' : 'Dodaj plakat'}
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={upload}
-          disabled={busy}
-          aria-describedby="poster-hint"
-        />
-      </label>
-      <p id="poster-hint" className="hint">
-        JPG, PNG lub WebP, maks. 25 MB.
-      </p>
-      {busy && <p role="status">Wysyłanie…</p>}
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-    </section>
+          )}
+        </div>
+      </form>
+    </>
   )
 }

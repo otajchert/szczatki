@@ -49,6 +49,16 @@ body {
   max-width: 40rem;
 }
 
+/* forms with the formatting help */
+.panel form.wide {
+  max-width: none;
+}
+
+.wide > fieldset {
+  box-sizing: border-box;
+  max-width: 40rem;
+}
+
 .admin h2 {
   font-size: 1.2rem;
   margin-top: 2.5rem;
@@ -210,13 +220,79 @@ table.list {
   color: #fff;
 }
 
+/* fields left, formatting help right */
 .tab {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 1.5rem;
   padding: 1rem;
   border: 1px solid #ccc;
   background: #fff;
+}
+
+.tab-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.md-help {
+  align-self: start;
+  padding: 0.75rem;
+  font-size: 0.9rem;
+  background: #f4f4f4;
+  border-radius: 4px;
+}
+
+.md-help h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.md-help table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.md-help th,
+.md-help td {
+  padding: 0.4rem 0.25rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #ddd;
+}
+
+.md-help code {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.md-help p,
+.md-help ul {
+  margin: 0;
+}
+
+.md-help td p + p {
+  margin-top: 0.6rem;
+}
+
+.md-help ul {
+  padding-left: 1.1rem;
+}
+
+.md-help .hint {
+  margin-top: 0.5rem;
+}
+
+.fake-link {
+  color: #0645ad;
+  text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+  .tab {
+    grid-template-columns: 1fr;
+  }
 }
 
 fieldset {
@@ -302,4 +378,29 @@ legend {
 
 .checks .hint {
   margin: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.stack ul {
+  margin: 0;
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.poster-preview {
+  display: block;
+  width: 12rem;
+  max-height: 16rem;
+  object-fit: contain;
+  background: #eee;
 }
