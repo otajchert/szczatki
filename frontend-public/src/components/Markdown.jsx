@@ -1,16 +1,12 @@
-import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
+import { lazy, Suspense } from 'react'
 
-// http, https, mailto and relative links only, anything else loses its href
-function safeUrl(url) {
-  const ok = defaultUrlTransform(url)
-  return ok && !/^(ircs?|xmpp):/i.test(ok) ? ok : undefined
-}
+// react-markdown is big: loaded only by pages that show a text
+const MarkdownText = lazy(() => import('./MarkdownText.jsx'))
 
-// raw html stays plain text (no rehype-raw), no images in texts
 export default function Markdown({ text }) {
   return (
-    <ReactMarkdown urlTransform={safeUrl} disallowedElements={['img']}>
-      {text}
-    </ReactMarkdown>
+    <Suspense fallback={null}>
+      <MarkdownText text={text} />
+    </Suspense>
   )
 }

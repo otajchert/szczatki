@@ -52,6 +52,37 @@ a {
   text-decoration: none;
 }
 
+/* keyboard focus, visible in light and dark */
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+#main:focus {
+  outline: none;
+}
+
+/* hidden until a Tab reaches it */
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  color: var(--bg);
+  background: var(--fg);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* empty space while a page loads, so nothing jumps when it arrives */
+.loading {
+  min-height: 100vh;
+}
+
 a:hover,
 .underline {
   text-decoration: underline;

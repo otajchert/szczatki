@@ -16,16 +16,20 @@ export default function Home() {
   return (
     <>
       <h1 className="sr-only">Szczątki</h1>
+      {/* nothing until the data is here, so nothing jumps when it arrives */}
+      {!data && !error && <div className="loading" />}
       {data?.featuredEvent && <Featured event={data.featuredEvent} />}
-      <section>
-        <h2 className="section">{t('home.recent')}</h2>
-        {error && <p role="alert">{t('error')}</p>}
-        {data && data.recentWorks.length > 0 && <WorkTiles works={data.recentWorks} />}
-        {data && data.recentWorks.length === 0 && <p>{t('gallery.empty')}</p>}
-        <p className="all">
-          <Link to={sectionPath(lang, 'gallery')}>{t('home.all')}</Link>
-        </p>
-      </section>
+      {(data || error) && (
+        <section>
+          <h2 className="section">{t('home.recent')}</h2>
+          {error && <p role="alert">{t('error')}</p>}
+          {data && data.recentWorks.length > 0 && <WorkTiles works={data.recentWorks} eager={4} />}
+          {data && data.recentWorks.length === 0 && <p>{t('gallery.empty')}</p>}
+          <p className="all">
+            <Link to={sectionPath(lang, 'gallery')}>{t('home.all')}</Link>
+          </p>
+        </section>
+      )}
     </>
   )
 }

@@ -10,13 +10,19 @@ export default function EventList({ events }) {
   const lang = useLang()
   return (
     <ul className="ev-list">
-      {events.map((e) => (
+      {events.map((e, i) => (
         <li key={e.slug} className={e.status === 'PAST' ? 'is-past' : undefined}>
           <Link to={sectionPath(lang, 'events', e.slug)}>
             <span className="poster-thumb">
               {/* title is right next to it, so no alt */}
               {e.poster && (
-                <img src={e.poster.w400} width={e.poster.width} height={e.poster.height} alt="" loading="lazy" />
+                <img
+                  src={e.poster.w400}
+                  width={e.poster.width}
+                  height={e.poster.height}
+                  alt=""
+                  loading={i < 2 ? undefined : 'lazy'}
+                />
               )}
             </span>
             <span>

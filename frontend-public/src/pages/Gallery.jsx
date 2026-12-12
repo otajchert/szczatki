@@ -50,8 +50,11 @@ export default function Gallery() {
   for (const key of KEYS) {
     if (options?.[key].some(([value]) => value === params.get(key))) active[key] = params.get(key)
   }
-  const query = options ? new URLSearchParams(active).toString() : null
+  // no filters in the address: no need to wait for the dropdowns before loading
+  const plain = !KEYS.some((key) => params.get(key))
+  const query = options ? new URLSearchParams(active).toString() : plain ? '' : null
   const loading = query !== null && query !== list.query && failed !== query
+  const waiting = list.items.length === 0 && (query === null ? !filters.error : loading)
 
   // first load and every filter change: the first 24
   useEffect(() => {
@@ -134,10 +137,10 @@ export default function Gallery() {
           )}
         </div>
       )}
-      {list.items.length > 0 && <WorkTiles works={list.items} />}
-      {query === list.query && list.items.length === 0 && (
-        <p>{t(filtered ? 'gallery.noMatch' : 'gallery.empty')}</p>
-      )}
+      {/* room for the tiles while loading, so the footer doesn't jump */}
+      {waiting && <div className="loading" />}
+      {list.items.length > 0 && <WorkTiles works={list.items} eager={4} />}
+      {query === list.query && list.items.length === 0 && <p>{t(filtered ? 'gallery.noMatch' : 'gallery.empty')}</p>}
       {((query !== null && failed === query) || filters.error) && <p role="alert">{t('error')}</p>}
       {list.hasMore && query === list.query && (
         <p className="more">

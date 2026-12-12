@@ -5,7 +5,7 @@ import Footer from './Footer.jsx'
 import Header from './Header.jsx'
 
 export default function Layout({ lang }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
   const navType = useNavigationType()
 
@@ -21,8 +21,19 @@ export default function Layout({ lang }) {
 
   return (
     <>
+      {/* first thing a Tab reaches */}
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('main').focus()
+        }}
+      >
+        {t('skip')}
+      </a>
       <Header />
-      <main className="wrap">
+      <main className="wrap" id="main" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />

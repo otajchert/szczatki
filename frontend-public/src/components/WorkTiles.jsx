@@ -3,11 +3,12 @@ import { pick, srcSet } from '../api.js'
 import { sectionPath, useLang } from '../routes.js'
 
 // grid of works, whole photos standing on one line
-export default function WorkTiles({ works }) {
+// eager = how many first tiles load right away (on screen at once)
+export default function WorkTiles({ works, eager = 0 }) {
   const lang = useLang()
   return (
     <ul className="grid">
-      {works.map((w) => (
+      {works.map((w, i) => (
         <li key={w.slug}>
           <Link to={sectionPath(lang, 'gallery', w.slug)}>
             <span className="cell">
@@ -19,7 +20,8 @@ export default function WorkTiles({ works }) {
                 width={w.image.width}
                 height={w.image.height}
                 alt=""
-                loading="lazy"
+                loading={i < eager ? undefined : 'lazy'}
+                fetchPriority={eager && i === 0 ? 'high' : undefined}
               />
             </span>
             <span className="t">{pick(w, 'title', lang)[0]}</span>
