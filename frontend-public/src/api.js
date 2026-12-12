@@ -7,8 +7,19 @@ export async function getJson(path) {
 }
 
 // all three sizes, the browser picks by screen (and sizes=)
+// with their real widths: a photo smaller than 2000 px isn't enlarged, so its "2000" file is
+// as wide as the original; claiming 2000 made the browser show a reused file too small
 export function srcSet(img) {
-  return `${img.w400} 400w, ${img.w1200} 1200w, ${img.w2000} 2000w`
+  const files = [
+    [img.w400, 400],
+    [img.w1200, 1200],
+    [img.w2000, 2000],
+  ].map(([url, w]) => [url, Math.min(w, img.width)])
+  // the same width twice: the smaller file is enough
+  return files
+    .filter(([, w], i) => i === 0 || w > files[i - 1][1])
+    .map(([url, w]) => `${url} ${w}w`)
+    .join(', ')
 }
 
 const SUFFIX = { pl: 'Pl', en: 'En' }
