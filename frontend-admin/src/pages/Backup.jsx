@@ -61,11 +61,10 @@ export default function Backup() {
     <>
       <h1>Kopia zapasowa</h1>
       <p>
-        Pobiera na ten komputer kopię wszystkich tekstów i zdjęć ze strony. Zrób ją po dodaniu nowych materiałów i
-        zachowaj plik w bezpiecznym miejscu, np. na dysku zewnętrznym.
+        Pobiera na ten komputer kopię wszystkich tekstów i zdjęć ze strony. Zrób ją po dodaniu nowych materiałów.
       </p>
       <p className="hint">
-        Plik jest zaszyfrowany: nie da się go otworzyć. Służy tylko do odtworzenia strony, gdyby serwer przepadł.
+        Plik jest zaszyfrowany: nie da się go otworzyć. Służy tylko do odtworzenia strony, gdyby serwer przepadł. Jeśli potrzebujesz przywrócić stronę do stanu z zapisanej kopii odezwij się do mnie: Olga Tajchert (otajchert@gmail.com)
       </p>
       <p>
         <button type="button" onClick={start} disabled={!copy || running}>

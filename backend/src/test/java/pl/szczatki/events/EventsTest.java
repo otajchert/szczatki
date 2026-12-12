@@ -1,7 +1,6 @@
 package pl.szczatki.events;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -93,25 +92,31 @@ class EventsTest {
 	}
 
 	@Test
-	void featuredEventAndListsInTheRightOrder() {
-		assertNull(events.featured());
+	void homeBannerAndListsInTheRightOrder() {
+		assertEquals(List.of(), slugs(events.featured()));
 
+		// only past: the 3 latest
+		events.create(form("Najdawniej", "2025-11-10", null));
 		events.create(form("Dawno", "2026-01-10", "2026-01-20"));
 		events.create(form("Niedawno", "2026-05-01", "2026-05-10"));
-		assertEquals("niedawno", events.featured().slug());
+		events.create(form("Wczoraj", "2026-05-31", null));
+		assertEquals(List.of("wczoraj", "niedawno", "dawno"), slugs(events.featured()));
 
+		// upcoming ones replace the past, even just one
 		events.create(form("Za miesiąc", "2026-07-01", null));
+		assertEquals(List.of("za-miesiac"), slugs(events.featured()));
 		events.create(form("Za tydzień", "2026-06-08", null));
-		assertEquals("za-tydzien", events.featured().slug());
+		assertEquals(List.of("za-tydzien", "za-miesiac"), slugs(events.featured()));
 
-		events.create(form("Trwa od dawna", "2026-04-01", "2026-08-01"));
-		events.create(form("Trwa od wczoraj", "2026-05-31", "2026-06-03"));
-		assertEquals("trwa-od-wczoraj", events.featured().slug());
+		// ongoing first, then the closest upcoming, 3 at most
+		events.create(form("Trwa", "2026-05-20", "2026-06-10"));
+		assertEquals(List.of("trwa", "za-tydzien", "za-miesiac"), slugs(events.featured()));
+		events.create(form("Za dwa dni", "2026-06-03", null));
+		assertEquals(List.of("trwa", "za-dwa-dni", "za-tydzien"), slugs(events.featured()));
 
 		Lists lists = events.lists();
-		// earliest start on top, the home page still features the one that opened last
-		assertEquals(List.of("trwa-od-dawna", "trwa-od-wczoraj", "za-tydzien", "za-miesiac"), slugs(lists.current()));
-		assertEquals(List.of("niedawno", "dawno"), slugs(lists.past()));
+		assertEquals(List.of("trwa", "za-dwa-dni", "za-tydzien", "za-miesiac"), slugs(lists.current()));
+		assertEquals(List.of("wczoraj", "niedawno", "dawno", "najdawniej"), slugs(lists.past()));
 	}
 
 	@Test

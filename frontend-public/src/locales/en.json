@@ -27,6 +27,14 @@
     "recent": "Recent works",
     "all": "All works →"
   },
+  "banner": {
+    "label": "Events",
+    "slide": "{{n}} of {{count}}",
+    "prev": "Previous event",
+    "next": "Next event",
+    "pause": "Stop the slideshow",
+    "play": "Play the slideshow"
+  },
   "photo": "Photo {{n}}",
   "notTranslated": "Sorry, this text is not yet translated.",
   "error": "The page could not be loaded. Try reloading it.",

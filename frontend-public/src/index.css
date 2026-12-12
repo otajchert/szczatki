@@ -139,10 +139,16 @@ main.wrap {
   height: 3rem;
 }
 
+/* links next to the logo, dark mode and PL | EN on the right */
 .nav {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 3rem;
+}
+
+.nav .theme {
+  margin-left: auto;
 }
 
 .nav ul,
@@ -531,32 +537,139 @@ a.active {
   color: var(--muted);
 }
 
-/* poster left, text next to it at half its height */
-.featured {
+/* home banner: one poster at a time, whole, fading into the next */
+.banner {
+  padding: 2rem 0 6rem;
+}
+
+/* fixed height, so posters of different shapes don't move the page */
+.slides {
+  position: relative;
+  height: min(70vh, 40rem);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s 0.6s;
+}
+
+.slide.current {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease;
+}
+
+.b-poster {
   display: flex;
   align-items: center;
-  gap: 2.5rem;
-  padding: 2rem 0 8rem;
+  height: 100%;
 }
 
-.featured .poster {
-  flex: 0 0 min(24rem, 42.5%);
-}
-
-.featured .poster img {
+.b-poster img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
 }
 
-.featured h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.75rem;
-  font-weight: 400;
-  line-height: 1.2;
+/* event without a poster */
+.b-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 36rem;
+  text-align: center;
 }
 
-.featured p {
-  margin-top: 0;
+.b-title {
+  font-size: 2.5rem;
+  line-height: 1.15;
+}
+
+.b-prev,
+.b-next {
+  position: absolute;
+  top: 50%;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.b-prev {
+  left: 0;
+}
+
+.b-next {
+  right: 0;
+}
+
+.b-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1.25rem;
+}
+
+/* big enough to tap, small dot inside */
+.dot,
+.b-pause {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.dot::after {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid var(--fg);
+  border-radius: 50%;
+}
+
+.dot[aria-current='true']::after {
+  background: var(--fg);
+}
+
+.b-pause svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide.current {
+    transition: none;
+  }
 }
 
 .ev-section + .ev-section {
@@ -811,16 +924,22 @@ html:has(.viewer[open]) {
     height: auto;
   }
 
-  .featured {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-    padding: 1rem 0 5rem;
+  /* phones: swipe and dots, no arrows over the poster */
+  .banner {
+    padding: 1rem 0 4rem;
   }
 
-  .featured .poster {
-    flex: none;
-    width: 100%;
+  .slides {
+    height: min(65vh, 34rem);
+  }
+
+  .b-prev,
+  .b-next {
+    display: none;
+  }
+
+  .b-title {
+    font-size: 1.75rem;
   }
 
   .filter-toggle {

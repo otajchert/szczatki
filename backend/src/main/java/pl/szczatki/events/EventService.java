@@ -88,15 +88,14 @@ public class EventService {
 		return new Lists(tiles(o.current(), today), tiles(o.past(), today));
 	}
 
-	// ongoing -> next upcoming -> latest past -> none
+	// home banner: up to 3 ongoing and upcoming in the usual order (ongoing first),
+	// only when there are none the 3 latest past
 	@Transactional(readOnly = true)
-	// home: the ongoing one that opened last, else the next upcoming, else the last past
-	public Tile featured() {
+	public List<Tile> featured() {
 		LocalDate today = today();
 		Ordered o = ordered(events.findAll(), today);
-		Event first = o.current().stream().filter(e -> e.status(today) == Status.ONGOING).max(BY_START)
-				.orElse(!o.current().isEmpty() ? o.current().get(0) : o.past().isEmpty() ? null : o.past().get(0));
-		return first == null ? null : tiles(List.of(first), today).get(0);
+		List<Event> shown = o.current().isEmpty() ? o.past() : o.current();
+		return tiles(shown.stream().limit(3).toList(), today);
 	}
 
 	@Transactional(readOnly = true)

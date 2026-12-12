@@ -27,6 +27,14 @@
     "recent": "Ostatnie prace",
     "all": "Cała galeria →"
   },
+  "banner": {
+    "label": "Wydarzenia",
+    "slide": "{{n}} z {{count}}",
+    "prev": "Poprzednie wydarzenie",
+    "next": "Następne wydarzenie",
+    "pause": "Zatrzymaj przewijanie",
+    "play": "Wznów przewijanie"
+  },
   "photo": "Zdjęcie {{n}}",
   "notTranslated": "Przepraszamy, ten tekst nie został jeszcze przetłumaczony.",
   "error": "Nie udało się wczytać strony. Spróbuj ją odświeżyć.",

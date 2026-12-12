@@ -57,6 +57,6 @@ public final class WorkJson {
 	public record AuthorOption(UUID id, String name) {
 	}
 
-	public record Home(EventJson.Tile featuredEvent, List<Tile> recentWorks) {
+	public record Home(List<EventJson.Tile> featuredEvents, List<Tile> recentWorks) {
 	}
 }
