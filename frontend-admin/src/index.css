@@ -1,19 +1,103 @@
 :root {
+  color-scheme: light;
+  --fg: #111;
+  --bg: #f4f4f4;
+  --surface: #fff;
+  --line: #d4d4d4;
+  --input-line: #888;
+  --muted: #555;
+  --link: #0645ad;
+  --error: #b00020;
+  --warn: #8a4b00;
+  --ok-bg: #e6f4ea;
+  --ok-line: #1e7e34;
+  --btn-bg: #111;
+  --btn-fg: #fff;
+  --tab: #ddd;
+  --row: #f6f6f6;
+  --img: #eee;
+}
+
+/* dark: chosen with the button in the top bar (kept in this browser) */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --fg: #e8e8e8;
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --line: #3a3a3a;
+  --input-line: #777;
+  --muted: #aaa;
+  --link: #8ab4f8;
+  --error: #ff6b6b;
+  --warn: #e0a050;
+  --ok-bg: #1d3a26;
+  --ok-line: #3c8d50;
+  --btn-bg: #e8e8e8;
+  --btn-fg: #111;
+  --tab: #333;
+  --row: #252525;
+  --img: #2a2a2a;
+}
+
+/* system setting, until chosen with the button */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --fg: #e8e8e8;
+    --bg: #121212;
+    --surface: #1e1e1e;
+    --line: #3a3a3a;
+    --input-line: #777;
+    --muted: #aaa;
+    --link: #8ab4f8;
+    --error: #ff6b6b;
+    --warn: #e0a050;
+    --ok-bg: #1d3a26;
+    --ok-line: #3c8d50;
+    --btn-bg: #e8e8e8;
+    --btn-fg: #111;
+    --tab: #333;
+    --row: #252525;
+    --img: #2a2a2a;
+  }
+}
+
+:root {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
-  color: #111;
-  background: #f4f4f4;
+  color: var(--fg);
+  background: var(--bg);
 }
 
 body {
   margin: 0;
 }
 
+/* black in both modes */
 .brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 0.75rem 1rem;
   background: #111;
   color: #fff;
   font-weight: 600;
+}
+
+.theme {
+  display: flex;
+  padding: 0;
+  color: inherit;
+  background: none;
+}
+
+.theme svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
 
 .menu {
@@ -21,8 +105,8 @@ body {
   flex-wrap: wrap;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  background: #fff;
-  border-bottom: 1px solid #ddd;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 
 .menu a.active {
@@ -38,14 +122,14 @@ body {
 .list .group th {
   padding-top: 1.5rem;
   font-size: 0.9rem;
-  color: #555;
-  background: #f4f4f4;
+  color: var(--muted);
+  background: var(--bg);
 }
 
 .checks p.group {
   margin: 0.5rem 0 0;
   padding-top: 0.5rem;
-  border-top: 1px solid #ccc;
+  border-top: 1px solid var(--line);
 }
 
 .admin {
@@ -105,7 +189,9 @@ select {
   box-sizing: border-box;
   max-width: 40rem;
   padding: 0.5rem;
-  border: 1px solid #888;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--input-line);
   border-radius: 4px;
 }
 
@@ -118,8 +204,8 @@ button {
   padding: 0.6rem 1rem;
   border: 0;
   border-radius: 4px;
-  background: #111;
-  color: #fff;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   cursor: pointer;
 }
 
@@ -130,12 +216,12 @@ button:disabled {
 button.link {
   padding: 0;
   background: none;
-  color: #0645ad;
+  color: var(--link);
   text-decoration: underline;
 }
 
 a {
-  color: #0645ad;
+  color: var(--link);
 }
 
 :focus-visible {
@@ -145,18 +231,18 @@ a {
 
 .hint {
   margin: 0;
-  color: #555;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
 .error {
   margin: 0;
-  color: #b00020;
+  color: var(--error);
 }
 
 .notice {
   padding: 0.75rem;
-  background: #e6f4ea;
+  background: var(--ok-bg);
   border-radius: 4px;
 }
 
@@ -168,8 +254,8 @@ a.button {
   display: inline-block;
   padding: 0.6rem 1rem;
   border-radius: 4px;
-  background: #111;
-  color: #fff;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   text-decoration: none;
 }
 
@@ -198,26 +284,26 @@ form.inline,
 
 .warning {
   margin: 0;
-  color: #8a4b00;
+  color: var(--warn);
   font-size: 0.9rem;
 }
 
 table.list {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--surface);
 }
 
 .list th,
 .list td {
   padding: 0.5rem;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--line);
   text-align: left;
 }
 
 /* works of a type, opened by clicking its name */
 .list .sub td {
-  background: #f6f6f6;
+  background: var(--row);
 }
 
 .sub ul {
@@ -238,7 +324,7 @@ table.list {
   width: 80px;
   height: 80px;
   object-fit: contain;
-  background: #eee;
+  background: var(--img);
 }
 
 /* PL / EN */
@@ -248,13 +334,13 @@ table.list {
 }
 
 .tabs button {
-  background: #ddd;
-  color: #111;
+  background: var(--tab);
+  color: var(--fg);
 }
 
 .tabs button[aria-pressed='true'] {
-  background: #111;
-  color: #fff;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
 }
 
 /* fields left, formatting help right */
@@ -263,8 +349,8 @@ table.list {
   grid-template-columns: minmax(0, 1fr) 19rem;
   gap: 1.5rem;
   padding: 1rem;
-  border: 1px solid #ccc;
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .tab-fields {
@@ -277,7 +363,7 @@ table.list {
   align-self: start;
   padding: 0.75rem;
   font-size: 0.9rem;
-  background: #f4f4f4;
+  background: var(--bg);
   border-radius: 4px;
 }
 
@@ -296,7 +382,7 @@ table.list {
   padding: 0.4rem 0.25rem;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--line);
 }
 
 .md-help code {
@@ -310,7 +396,7 @@ table.list {
 }
 
 .fake-link {
-  color: #0645ad;
+  color: var(--link);
   text-decoration: underline;
 }
 
@@ -323,7 +409,7 @@ table.list {
 fieldset {
   margin: 0;
   padding: 0.75rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--line);
   border-radius: 4px;
 }
 
@@ -342,9 +428,9 @@ legend {
 
 .chips li {
   padding: 0.1rem 0.6rem;
-  border: 1px solid #888;
+  border: 1px solid var(--input-line);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--surface);
 }
 
 .row {
@@ -371,7 +457,7 @@ legend {
   align-items: flex-start;
   gap: 0.25rem;
   padding: 0.5rem;
-  background: #fff;
+  background: var(--surface);
 }
 
 .photos a {
@@ -384,7 +470,7 @@ legend {
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;
-  background: #eee;
+  background: var(--img);
 }
 
 /* photo description under a photo */
@@ -407,8 +493,8 @@ legend {
   margin-left: 0.5rem;
   padding: 0 0.3rem;
   font-size: 0.8rem;
-  color: #8a4b00;
-  border: 1px solid #8a4b00;
+  color: var(--warn);
+  border: 1px solid var(--warn);
   border-radius: 3px;
   white-space: nowrap;
 }
@@ -455,7 +541,7 @@ legend {
 
 /* chosen, not sent yet */
 .photos li.new {
-  outline: 2px dashed #888;
+  outline: 2px dashed var(--input-line);
   outline-offset: -2px;
 }
 
@@ -463,13 +549,15 @@ legend {
   display: block;
   align-self: stretch;
   aspect-ratio: 1;
-  background: #eee;
+  background: var(--img);
 }
 
 /* error popup */
 .popup {
   max-width: 28rem;
   padding: 1.25rem 1.5rem;
+  color: var(--fg);
+  background: var(--surface);
   border: 0;
   border-radius: 6px;
 }
@@ -481,7 +569,7 @@ legend {
 .admin .popup h2 {
   margin: 0 0 0.75rem;
   font-size: 1.15rem;
-  color: #b00020;
+  color: var(--error);
 }
 
 .popup ul {
@@ -499,8 +587,9 @@ legend {
   align-items: center;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  background: #e6f4ea;
-  border: 1px solid #1e7e34;
+  color: var(--fg);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-line);
   border-radius: 6px;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
   transform: translateX(-50%);
@@ -510,7 +599,7 @@ legend {
 .toast button.link {
   font-size: 1.25rem;
   line-height: 1;
-  color: #111;
+  color: var(--fg);
   text-decoration: none;
 }
 
@@ -526,5 +615,5 @@ legend {
   width: 12rem;
   max-height: 16rem;
   object-fit: contain;
-  background: #eee;
+  background: var(--img);
 }

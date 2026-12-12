@@ -50,6 +50,7 @@ services:
     volumes:
       - media_originals:/data/originals
       - media_public:/data/public
+      - backup_copies:/copies
     depends_on:
       mysql:
         condition: service_healthy
@@ -106,6 +107,7 @@ services:
       - backups:/backups
       - media_originals:/data/originals
       - media_public:/data/public
+      - backup_copies:/copies
     # declared as a volume in the mysql image, nothing is stored there
     tmpfs: /var/lib/mysql
     depends_on:
@@ -142,3 +144,5 @@ volumes:
   media_originals: # backend only, never served
   media_public:
   backups:
+  # the newest copy for download in the admin panel
+  backup_copies:

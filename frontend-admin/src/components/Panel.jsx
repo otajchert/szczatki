@@ -30,6 +30,7 @@ export default function Panel({ user, onLogout }) {
         <NavLink to="/typy-prac">Typy prac</NavLink>
         <NavLink to="/o-nas">O nas</NavLink>
         <NavLink to="/ustawienia">Ustawienia</NavLink>
+        <NavLink to="/kopia-zapasowa">Kopia zapasowa</NavLink>
         <NavLink to="/zmien-haslo">Zmień hasło</NavLink>
         <button type="button" className="link logout" onClick={logout}>
           Wyloguj

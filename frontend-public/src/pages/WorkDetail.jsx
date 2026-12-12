@@ -37,24 +37,45 @@ function Work({ work }) {
   usePageTitle(title)
 
   return (
-    <article className="work">
+    <article className={main ? 'work with-photo' : 'work'}>
       {main && (
-        <button
-          type="button"
-          ref={opener}
-          className="main-image"
-          aria-haspopup="dialog"
-          onClick={() => setViewer(true)}
-        >
-          <img
-            src={main.w1200}
-            srcSet={srcSet(main)}
-            sizes="(max-width: 760px) 100vw, 1200px"
-            width={main.width}
-            height={main.height}
-            alt={alt(main)}
-          />
-        </button>
+        <div className="photos">
+          <button
+            type="button"
+            ref={opener}
+            className="main-image"
+            aria-haspopup="dialog"
+            onClick={() => setViewer(true)}
+          >
+            <img
+              src={main.w1200}
+              srcSet={srcSet(main)}
+              sizes="(max-width: 1000px) 100vw, 60vw"
+              width={main.width}
+              height={main.height}
+              alt={alt(main)}
+            />
+          </button>
+          {work.images.length > 1 && (
+            <ul className="thumbs">
+              {work.images.map((img, i) => (
+                <li key={img.w400}>
+                  <button type="button" aria-pressed={i === shown} onClick={() => setShown(i)}>
+                    <span className="cell">
+                      <img
+                        src={img.w400}
+                        width={img.width}
+                        height={img.height}
+                        alt={t('photo', { n: i + 1 })}
+                        loading="lazy"
+                      />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
       {viewer && (
         <Viewer
@@ -68,25 +89,6 @@ function Work({ work }) {
             opener.current?.focus()
           }}
         />
-      )}
-      {work.images.length > 1 && (
-        <ul className="thumbs">
-          {work.images.map((img, i) => (
-            <li key={img.w400}>
-              <button type="button" aria-pressed={i === shown} onClick={() => setShown(i)}>
-                <span className="cell">
-                  <img
-                    src={img.w400}
-                    width={img.width}
-                    height={img.height}
-                    alt={t('photo', { n: i + 1 })}
-                    loading="lazy"
-                  />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
       )}
       <div className="info">
         <div className="meta">

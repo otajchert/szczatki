@@ -639,6 +639,39 @@ a.active {
     gap: 2rem;
     margin-top: 1rem;
   }
+
+  /* work with photos: photos left, text right next to them, both from the top
+     the photo column is as wide as the photo (portrait ones leave no gap) */
+  .work.with-photo {
+    display: grid;
+    grid-template-columns: auto minmax(24rem, 1fr);
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .work .photos {
+    max-width: 60vw;
+  }
+
+  .work .main-image img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: min(85vh, 56rem);
+  }
+
+  /* wraps inside the photo column instead of widening it */
+  .work .thumbs {
+    justify-content: flex-start;
+    width: 0;
+    min-width: 100%;
+  }
+
+  .work.with-photo .info {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin-top: 1rem;
+  }
 }
 
 /* full screen viewer, always dark */

@@ -36,6 +36,13 @@ location /api/admin/ {
     include /etc/nginx/site/proxy.conf;
 }
 
+# copy of the backups, can be GBs: passed straight through, nothing kept on nginx's disk
+location = /api/admin/backup/file {
+    proxy_buffering off;
+    include /etc/nginx/site/admin.conf;
+    include /etc/nginx/site/proxy.conf;
+}
+
 location /api/ {
     include /etc/nginx/site/proxy.conf;
 }

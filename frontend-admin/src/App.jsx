@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { api, setOnUnauthorized } from './api.js'
 import Panel from './components/Panel.jsx'
+import ThemeButton from './components/ThemeButton.jsx'
 import AboutUs from './pages/AboutUs.jsx'
 import Authors from './pages/Authors.jsx'
+import Backup from './pages/Backup.jsx'
 import ChangePassword from './pages/ChangePassword.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import EventForm from './pages/EventForm.jsx'
@@ -31,7 +33,10 @@ export default function App() {
 
   return (
     <>
-      <header className="brand">Panel administracyjny Szczątki</header>
+      <header className="brand">
+        Panel administracyjny Szczątki
+        <ThemeButton />
+      </header>
       <Routes>
         <Route path="logowanie" element={<Login user={user} onLogin={setUser} />} />
         <Route path="nie-pamietam-hasla" element={<Forgot />} />
@@ -48,6 +53,7 @@ export default function App() {
           <Route path="typy-prac" element={<Types />} />
           <Route path="o-nas" element={<AboutUs />} />
           <Route path="ustawienia" element={<Settings />} />
+          <Route path="kopia-zapasowa" element={<Backup />} />
           <Route path="zmien-haslo" element={<ChangePassword />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
