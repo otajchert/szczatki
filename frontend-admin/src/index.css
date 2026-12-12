@@ -566,7 +566,8 @@ legend {
   background: rgb(0 0 0 / 0.4);
 }
 
-.admin .popup h2 {
+/* also outside .admin (disk warning) */
+.popup h2 {
   margin: 0 0 0.75rem;
   font-size: 1.15rem;
   color: var(--error);

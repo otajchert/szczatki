@@ -8,6 +8,8 @@ export default function Layout({ lang }) {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
   const navType = useNavigationType()
+  // home has its grey only behind the banner, every other page is grey under the top bar
+  const home = pathname.replace(/\/$/, '') === `/${lang}`
 
   useLayoutEffect(() => {
     document.documentElement.lang = lang
@@ -33,7 +35,7 @@ export default function Layout({ lang }) {
         {t('skip')}
       </a>
       <Header />
-      <main className="wrap" id="main" tabIndex={-1}>
+      <main className={home ? 'wrap' : 'wrap wall'} id="main" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />

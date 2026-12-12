@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
-import { api, setOnUnauthorized } from './api.js'
+import { api, setOnDiskFull, setOnUnauthorized } from './api.js'
 import Panel from './components/Panel.jsx'
+import Popup from './components/Popup.jsx'
 import ThemeButton from './components/ThemeButton.jsx'
 import AboutUs from './pages/AboutUs.jsx'
 import Authors from './pages/Authors.jsx'
@@ -18,12 +19,19 @@ import Types from './pages/Types.jsx'
 import WorkForm from './pages/WorkForm.jsx'
 import Works from './pages/Works.jsx'
 
+function gb(bytes) {
+  return `${(bytes / 1e9).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} GB`
+}
+
 export default function App() {
   // undefined = still asking the backend
   const [user, setUser] = useState(undefined)
+  // { used: percent, free: bytes } after adding something on a nearly full server
+  const [disk, setDisk] = useState(null)
 
   useEffect(() => {
     setOnUnauthorized(() => setUser(null))
+    setOnDiskFull((used, free) => setDisk({ used, free }))
     api('auth/me')
       .then((me) => setUser(me.email))
       .catch(() => setUser(null))
@@ -58,6 +66,17 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {disk && (
+        <Popup
+          title="Na serwerze kończy się miejsce"
+          lines={[
+            `Dysk serwera jest zajęty w ${disk.used}%, wolne: ${gb(disk.free)}.`,
+            'To, co właśnie dodano, jest zapisane. Gdy miejsce się skończy, nie da się dodawać zdjęć, a kopie zapasowe przestaną się robić.',
+            'Daj znać osobie, która opiekuje się serwerem.',
+          ]}
+          onClose={() => setDisk(null)}
+        />
+      )}
     </>
   )
 }

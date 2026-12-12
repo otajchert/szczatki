@@ -4,7 +4,10 @@
   color-scheme: light;
   --fg: #000;
   --bg: #fff;
-  --muted: #767676;
+  /* readable on white and on the wall */
+  --muted: #666;
+  /* behind the home banner posters */
+  --wall: #efede9;
 }
 
 /* dark: chosen with the button in the top bar */
@@ -13,6 +16,7 @@
   --fg: #f2f2f2;
   --bg: #111;
   --muted: #999;
+  --wall: #1c1c1c;
 }
 
 /* system setting, until the header has set data-theme */
@@ -22,6 +26,7 @@
     --fg: #f2f2f2;
     --bg: #111;
     --muted: #999;
+    --wall: #1c1c1c;
   }
 }
 
@@ -30,7 +35,7 @@
 }
 
 html {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 16px;
   line-height: 1.5;
   color: var(--fg);
@@ -103,6 +108,17 @@ img {
 main.wrap {
   flex: 1;
   margin-bottom: 7rem;
+}
+
+/* every page but home: grey wall between the top bar and the footer, across the whole width;
+   inside it --bg is the wall, so dropdowns and buttons match */
+main.wall {
+  --bg: var(--wall);
+  margin-bottom: 0;
+  padding-bottom: 7rem;
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
 }
 
 .sr-only {
@@ -537,9 +553,15 @@ a.active {
   color: var(--muted);
 }
 
-/* home banner: one poster at a time, whole, fading into the next */
+/* home banner: one poster at a time, whole, fading into the next,
+   hung on a grey wall across the whole screen width */
 .banner {
-  padding: 2rem 0 6rem;
+  margin: 0 0 6rem;
+  padding: 3.5rem 0 1.5rem;
+  background: var(--wall);
+  /* full width without sideways scrolling: the shadow paints the band, clip-path cuts top and bottom */
+  box-shadow: 0 0 0 100vmax var(--wall);
+  clip-path: inset(0 -100vmax);
 }
 
 /* fixed height, so posters of different shapes don't move the page */
@@ -574,6 +596,7 @@ a.active {
   height: 100%;
 }
 
+/* lifted a little off the wall */
 .b-poster img {
   display: block;
   width: auto;
@@ -581,6 +604,9 @@ a.active {
   height: auto;
   max-height: 100%;
   object-fit: contain;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 14px 32px rgb(0 0 0 / 0.12);
 }
 
 /* event without a poster */
@@ -598,10 +624,7 @@ a.active {
   line-height: 1.15;
 }
 
-.b-prev,
-.b-next {
-  position: absolute;
-  top: 50%;
+.b-arrow {
   padding: 0.5rem 1rem;
   font: inherit;
   font-size: 3rem;
@@ -610,6 +633,12 @@ a.active {
   background: none;
   border: 0;
   cursor: pointer;
+}
+
+/* beside the poster; phones get them under it (.b-row) */
+.b-side {
+  position: absolute;
+  top: 50%;
   transform: translateY(-50%);
 }
 
@@ -621,16 +650,26 @@ a.active {
   right: 0;
 }
 
+.b-row {
+  display: none;
+}
+
+/* "2 / 3" and pause */
 .b-nav {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.5rem;
   margin-top: 1.25rem;
 }
 
-/* big enough to tap, small dot inside */
-.dot,
+.b-count {
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* big enough to tap */
 .b-pause {
   display: flex;
   justify-content: center;
@@ -642,18 +681,6 @@ a.active {
   background: none;
   border: 0;
   cursor: pointer;
-}
-
-.dot::after {
-  content: '';
-  width: 0.55rem;
-  height: 0.55rem;
-  border: 1px solid var(--fg);
-  border-radius: 50%;
-}
-
-.dot[aria-current='true']::after {
-  background: var(--fg);
 }
 
 .b-pause svg {
@@ -924,18 +951,24 @@ html:has(.viewer[open]) {
     height: auto;
   }
 
-  /* phones: swipe and dots, no arrows over the poster */
+  /* phones: arrows under the poster, banner as tall as a portrait poster at full width */
   .banner {
-    padding: 1rem 0 4rem;
+    margin-bottom: 4rem;
+    padding: 1.5rem 0 0.75rem;
   }
 
   .slides {
-    height: min(65vh, 34rem);
+    height: min(70vh, calc((100vw - 2.5rem) * 1.42));
   }
 
-  .b-prev,
-  .b-next {
+  .b-side {
     display: none;
+  }
+
+  .b-row {
+    display: block;
+    padding: 0.25rem 0.75rem;
+    font-size: 2rem;
   }
 
   .b-title {

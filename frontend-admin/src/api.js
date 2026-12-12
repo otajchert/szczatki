@@ -1,8 +1,22 @@
 let csrf = null
 let onUnauthorized = () => {}
+let onDiskFull = () => {}
+let diskWarnedAt = 0
 
 export function setOnUnauthorized(fn) {
   onUnauthorized = fn
+}
+
+// server disk nearly full (sent back when adding something), popup at most every 10 minutes
+export function setOnDiskFull(fn) {
+  onDiskFull = fn
+}
+
+function checkDisk(res) {
+  const used = res.headers.get('X-Disk-Used')
+  if (!used || Date.now() - diskWarnedAt < 10 * 60 * 1000) return
+  diskWarnedAt = Date.now()
+  onDiskFull(Number(used), Number(res.headers.get('X-Disk-Free')))
 }
 
 // new token after login / logout
@@ -28,7 +42,10 @@ export async function api(path, { method = 'GET', body } = {}, retry = true) {
     headers,
     body: body && (isForm ? body : JSON.stringify(body)),
   })
-  if (res.ok) return res.status === 204 ? null : res.json()
+  if (res.ok) {
+    checkDisk(res)
+    return res.status === 204 ? null : res.json()
+  }
 
   const { error, fields } = await res.json().catch(() => ({}))
   if (error === 'CSRF' && retry) {

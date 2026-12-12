@@ -92,10 +92,20 @@ export default function Banner({ events }) {
         ))}
         {many && (
           <>
-            <button type="button" className="b-prev" aria-label={t('banner.prev')} onClick={() => go(shown - 1)}>
+            <button
+              type="button"
+              className="b-arrow b-side b-prev"
+              aria-label={t('banner.prev')}
+              onClick={() => go(shown - 1)}
+            >
               ‹
             </button>
-            <button type="button" className="b-next" aria-label={t('banner.next')} onClick={() => go(shown + 1)}>
+            <button
+              type="button"
+              className="b-arrow b-side b-next"
+              aria-label={t('banner.next')}
+              onClick={() => go(shown + 1)}
+            >
               ›
             </button>
           </>
@@ -103,16 +113,17 @@ export default function Banner({ events }) {
       </div>
       {many && (
         <div className="b-nav">
-          {events.map((event, i) => (
-            <button
-              type="button"
-              key={event.slug}
-              className="dot"
-              aria-label={label(i)}
-              aria-current={i === shown}
-              onClick={() => go(i)}
-            />
-          ))}
+          {/* phones: arrows here instead of beside the poster */}
+          <button type="button" className="b-arrow b-row" aria-label={t('banner.prev')} onClick={() => go(shown - 1)}>
+            ‹
+          </button>
+          {/* the slides say it to screen readers */}
+          <span className="b-count" aria-hidden="true">
+            {shown + 1} / {count}
+          </span>
+          <button type="button" className="b-arrow b-row" aria-label={t('banner.next')} onClick={() => go(shown + 1)}>
+            ›
+          </button>
           <button
             type="button"
             className="b-pause"
