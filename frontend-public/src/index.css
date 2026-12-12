@@ -317,7 +317,13 @@ a.active {
 
 .main-image {
   display: block;
+  width: 100%;
   margin-top: 1rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: zoom-in;
 }
 
 .main-image img {
@@ -579,6 +585,88 @@ a.active {
     gap: 2rem;
     margin-top: 1rem;
   }
+}
+
+/* full screen viewer, always dark */
+
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  overflow: hidden;
+  /* sideways moves are swipes, pinch zoom still works */
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.viewer::backdrop {
+  background: #0d0d0d;
+}
+
+.viewer img {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 7rem);
+  margin: auto;
+}
+
+.viewer button {
+  position: absolute;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: #fff;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.viewer button:focus-visible {
+  outline: 2px solid #fff;
+}
+
+.v-close {
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.v-prev,
+.v-next {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 3.5rem;
+}
+
+.v-prev {
+  left: 0.25rem;
+}
+
+.v-next {
+  right: 0.25rem;
+}
+
+.v-count {
+  position: absolute;
+  bottom: 1rem;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  text-align: center;
 }
 
 /* footer */

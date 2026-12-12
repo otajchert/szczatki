@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { pick } from '../api.js'
+import { pick, srcSet } from '../api.js'
 import Markdown from '../components/Markdown.jsx'
+import Viewer from '../components/Viewer.jsx'
 import { line } from '../format.js'
 import { sectionPath, useLang } from '../routes.js'
 import useApi from '../useApi.js'
@@ -29,17 +30,44 @@ function Work({ work }) {
   // big photo on top, thumbnails switch it
   const [shown, setShown] = useState(0)
   const main = work.images[shown]
+  const [viewer, setViewer] = useState(false)
+  const opener = useRef(null)
   // photo description from the admin, else the title
   const alt = (img) => pick(img, 'alt', lang)[0] || title
   usePageTitle(title)
 
-  // TODO full screen viewer later, for now the big photo opens the 2000 px file
   return (
     <article className="work">
       {main && (
-        <a href={main.w2000} className="main-image">
-          <img src={main.w1200} width={main.width} height={main.height} alt={alt(main)} />
-        </a>
+        <button
+          type="button"
+          ref={opener}
+          className="main-image"
+          aria-haspopup="dialog"
+          onClick={() => setViewer(true)}
+        >
+          <img
+            src={main.w1200}
+            srcSet={srcSet(main)}
+            sizes="(max-width: 760px) 100vw, 1200px"
+            width={main.width}
+            height={main.height}
+            alt={alt(main)}
+          />
+        </button>
+      )}
+      {viewer && (
+        <Viewer
+          images={work.images}
+          index={shown}
+          setIndex={setShown}
+          alt={alt}
+          label={title}
+          onClose={() => {
+            setViewer(false)
+            opener.current?.focus()
+          }}
+        />
       )}
       {work.images.length > 1 && (
         <ul className="thumbs">

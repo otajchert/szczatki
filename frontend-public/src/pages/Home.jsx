@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { pick } from '../api.js'
+import { pick, srcSet } from '../api.js'
 import WorkTiles from '../components/WorkTiles.jsx'
 import { dates, line } from '../format.js'
 import { sectionPath, useLang } from '../routes.js'
@@ -41,6 +41,8 @@ function Featured({ event }) {
         <Link to={to} className="poster" tabIndex={-1}>
           <img
             src={event.poster.w1200}
+            srcSet={srcSet(event.poster)}
+            sizes="(max-width: 760px) 100vw, 28rem"
             width={event.poster.width}
             height={event.poster.height}
             alt={pick(event.poster, 'alt', lang)[0] || title}

@@ -47,5 +47,10 @@
   },
   "about": {
     "contact": "Contact"
+  },
+  "viewer": {
+    "close": "Close",
+    "prev": "Previous",
+    "next": "Next"
   }
 }

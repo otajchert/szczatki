@@ -1,7 +1,9 @@
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
-import { pick } from '../api.js'
+import { pick, srcSet } from '../api.js'
 import Markdown from '../components/Markdown.jsx'
+import Viewer from '../components/Viewer.jsx'
 import WorkTiles from '../components/WorkTiles.jsx'
 import { dates, line } from '../format.js'
 import { useLang } from '../routes.js'
@@ -26,6 +28,9 @@ function Event({ event }) {
   const [title] = pick(event, 'title', lang)
   const [description, descriptionLang] = pick(event, 'description', lang)
   const poster = event.poster
+  const posterAlt = poster && (pick(poster, 'alt', lang)[0] || title)
+  const [viewer, setViewer] = useState(false)
+  const opener = useRef(null)
   usePageTitle(title)
 
   return (
@@ -33,14 +38,22 @@ function Event({ event }) {
       {/* poster left, details right on wide screens */}
       <div className={poster ? 'event-top' : undefined}>
         {poster && (
-          <a href={poster.w2000} className="main-image">
+          <button
+            type="button"
+            ref={opener}
+            className="main-image"
+            aria-haspopup="dialog"
+            onClick={() => setViewer(true)}
+          >
             <img
               src={poster.w1200}
+              srcSet={srcSet(poster)}
+              sizes="(max-width: 1000px) 100vw, 50vw"
               width={poster.width}
               height={poster.height}
-              alt={pick(poster, 'alt', lang)[0] || title}
+              alt={posterAlt}
             />
-          </a>
+          </button>
         )}
         <div className="info">
           <div className="meta">
@@ -66,6 +79,19 @@ function Event({ event }) {
           </div>
         </div>
       </div>
+      {viewer && (
+        <Viewer
+          images={[poster]}
+          index={0}
+          setIndex={() => {}}
+          alt={() => posterAlt}
+          label={title}
+          onClose={() => {
+            setViewer(false)
+            opener.current?.focus()
+          }}
+        />
+      )}
       {event.works.length > 0 && (
         <section className="event-works">
           <h2 className="section">{t('events.works')}</h2>

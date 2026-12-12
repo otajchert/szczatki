@@ -6,6 +6,11 @@ export async function getJson(path) {
   throw new Error(error || 'UNKNOWN')
 }
 
+// all three sizes, the browser picks by screen (and sizes=)
+export function srcSet(img) {
+  return `${img.w400} 400w, ${img.w1200} 1200w, ${img.w2000} 2000w`
+}
+
 const SUFFIX = { pl: 'Pl', en: 'En' }
 
 // text in the visitor's language, else the other one -> [text, its lang]

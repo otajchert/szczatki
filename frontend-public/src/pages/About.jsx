@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { pick } from '../api.js'
+import { pick, srcSet } from '../api.js'
 import Contact from '../components/Contact.jsx'
 import Markdown from '../components/Markdown.jsx'
 import { useLang } from '../routes.js'
@@ -25,6 +25,8 @@ export default function About() {
         <img
           className="about-photo"
           src={photo.w1200}
+          srcSet={srcSet(photo)}
+          sizes="(max-width: 760px) 100vw, 50vw"
           width={photo.width}
           height={photo.height}
           alt={pick(photo, 'alt', lang)[0] || 'Szczątki'}
