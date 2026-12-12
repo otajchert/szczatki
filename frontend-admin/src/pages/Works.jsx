@@ -2,10 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, message } from '../api.js'
 import Missing from '../components/Missing.jsx'
+import Toast from '../components/Toast.jsx'
+import useFlash from '../useFlash.js'
 
 export default function Works() {
   const [works, setWorks] = useState(null)
   const [error, setError] = useState('')
+  // "Zapisano poprawnie." after saving a work
+  const [notice, setNotice] = useFlash('notice')
 
   useEffect(() => {
     api('works')
@@ -16,6 +20,7 @@ export default function Works() {
   return (
     <>
       <h1>Prace</h1>
+      {notice && <Toast text={notice} onClose={() => setNotice(null)} />}
       <p>
         <Link to="/prace/nowa" className="button">
           Dodaj pracę

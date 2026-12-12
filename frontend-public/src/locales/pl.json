@@ -19,6 +19,7 @@
     },
     "all": "wszystkie",
     "allAuthors": "wszyscy",
+    "filters": "Filtry",
     "clear": "Wyczyść filtry",
     "noMatch": "Brak prac dla wybranych filtrów."
   },

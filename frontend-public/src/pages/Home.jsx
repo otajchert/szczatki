@@ -46,7 +46,7 @@ function Featured({ event }) {
           <img
             src={event.poster.w1200}
             srcSet={srcSet(event.poster)}
-            sizes="(max-width: 760px) 100vw, 28rem"
+            sizes="(max-width: 760px) 100vw, 24rem"
             width={event.poster.width}
             height={event.poster.height}
             alt={pick(event.poster, 'alt', lang)[0] || title}

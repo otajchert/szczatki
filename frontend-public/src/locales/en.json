@@ -19,6 +19,7 @@
     },
     "all": "all",
     "allAuthors": "all",
+    "filters": "Filters",
     "clear": "Clear filters",
     "noMatch": "No works match these filters."
   },

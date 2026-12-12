@@ -4,31 +4,45 @@ import AltFields from './AltFields.jsx'
 
 const MAX_BYTES = 25_000_000
 
-export default function Photos({ workId, images, setImages, reload }) {
-  const [progress, setProgress] = useState('')
-  const [errors, setErrors] = useState([])
+let nextKey = 0
 
-  // one request per file, a few seconds each
-  async function upload(e) {
+// saved photos change at once, new ones wait for "Zapisz" (the work may not exist yet)
+export default function Photos({ workId, images, reload, pending, setPending, busy }) {
+  const [errors, setErrors] = useState([])
+  // no saved photo yet: the first new one becomes the main one
+  const firstIsMain = images.length === 0
+
+  function choose(e) {
     const files = [...e.target.files]
     e.target.value = ''
     const problems = []
-    for (let i = 0; i < files.length; i++) {
-      setProgress(`Wysyłanie ${i + 1} z ${files.length}…`)
-      const file = files[i]
-      try {
-        // don't send 100 MB just to hear it's too big
-        if (file.size > MAX_BYTES) throw new Error('IMAGE_TOO_LARGE')
-        const body = new FormData()
-        body.append('file', file)
-        const image = await api(`works/${workId}/images`, { method: 'POST', body })
-        setImages((list) => [...list, image])
-      } catch (err) {
-        problems.push(`${file.name}: ${message(err)}`)
+    for (const file of files) {
+      // don't send 100 MB just to hear it's too big
+      if (file.size > MAX_BYTES) {
+        problems.push(`${file.name}: ${message(new Error('IMAGE_TOO_LARGE'))}`)
+        continue
       }
+      const key = ++nextKey
+      setPending((list) => [...list, { key, file, preview: null, altPl: '', altEn: '' }])
+      // data: url, the csp doesn't allow blob:
+      const reader = new FileReader()
+      reader.onload = () =>
+        setPending((list) => list.map((p) => (p.key === key ? { ...p, preview: reader.result } : p)))
+      reader.readAsDataURL(file)
     }
-    setProgress('')
     setErrors(problems)
+  }
+
+  function change(key, field, value) {
+    setPending((list) => list.map((p) => (p.key === key ? { ...p, [field]: value } : p)))
+  }
+
+  function toFront(key) {
+    setPending((list) => [...list.filter((p) => p.key === key), ...list.filter((p) => p.key !== key)])
+  }
+
+  function drop(key) {
+    setPending((list) => list.filter((p) => p.key !== key))
   }
 
   async function act(fn) {
@@ -51,29 +65,29 @@ export default function Photos({ workId, images, setImages, reload }) {
   }
 
   return (
-    <section>
-      <h2>Zdjęcia</h2>
+    <fieldset className="photo-set">
+      <legend>Zdjęcia</legend>
       <label>
         Dodaj zdjęcia
         <input
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp"
-          onChange={upload}
-          disabled={Boolean(progress)}
+          onChange={choose}
+          disabled={busy}
           aria-describedby="photo-hint"
         />
       </label>
       <p id="photo-hint" className="hint">
-        JPG, PNG lub WebP, maks. 25 MB. Pierwsze zdjęcie jest główne. Opis zdjęcia czytają programy dla osób niewidomych. Pusty = tytuł.
+        JPG, PNG lub WebP, maks. 25 MB. Nowe zdjęcia zostaną dodane po kliknięciu „Zapisz”. Pierwsze zdjęcie jest
+        główne. Opis zdjęcia czytają programy dla osób niewidomych. Pusty = tytuł.
       </p>
-      {progress && <p role="status">{progress}</p>}
       {errors.map((text, i) => (
         <p role="alert" className="error" key={i}>
           {text}
         </p>
       ))}
-      {images.length === 0 && !progress && <p className="warning">brak zdjęć – niewidoczna na stronie</p>}
+      {images.length === 0 && pending.length === 0 && <p className="warning">brak zdjęć – niewidoczna na stronie</p>}
       <ul className="photos">
         {images.map((img) => (
           <li key={img.id}>
@@ -93,7 +107,37 @@ export default function Photos({ workId, images, setImages, reload }) {
             <AltFields image={img} />
           </li>
         ))}
+        {pending.map((p, i) => (
+          <li key={p.key} className="new">
+            {p.preview ? <img src={p.preview} alt="" /> : <span className="img-wait" />}
+            <span className="hint">Nowe: {p.file.name}</span>
+            {firstIsMain && i === 0 && <strong>Główne</strong>}
+            {firstIsMain && i > 0 && (
+              <button type="button" className="link" onClick={() => toFront(p.key)}>
+                Ustaw jako główne
+              </button>
+            )}
+            <button type="button" className="link" onClick={() => drop(p.key)}>
+              Usuń
+            </button>
+            <div className="alt">
+              <label>
+                Opis zdjęcia (PL)
+                <input value={p.altPl} onChange={(e) => change(p.key, 'altPl', e.target.value)} maxLength={300} />
+              </label>
+              <label>
+                Opis zdjęcia (EN)
+                <input
+                  lang="en"
+                  value={p.altEn}
+                  onChange={(e) => change(p.key, 'altEn', e.target.value)}
+                  maxLength={300}
+                />
+              </label>
+            </div>
+          </li>
+        ))}
       </ul>
-    </section>
+    </fieldset>
   )
 }

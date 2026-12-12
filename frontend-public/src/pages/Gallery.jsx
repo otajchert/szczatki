@@ -43,6 +43,8 @@ export default function Gallery() {
   // query that failed to load
   const [failed, setFailed] = useState(null)
   const [more, setMore] = useState(false)
+  // phones: filters behind a button
+  const [open, setOpen] = useState(false)
 
   const options = filters.data && choices(filters.data, lang)
   // a value the dropdown doesn't know is ignored (that filter = all)
@@ -111,13 +113,29 @@ export default function Gallery() {
       .finally(() => setMore(false))
   }
 
-  const filtered = Object.keys(active).length > 0
+  const count = Object.keys(active).length
+  const filtered = count > 0
 
   return (
     <>
       <h1 className="page">{t('nav.gallery')}</h1>
       {options && filters.data.years.length > 0 && (
-        <div className="filters">
+        <button
+          type="button"
+          className="filter-toggle"
+          aria-expanded={open}
+          aria-controls="filters"
+          onClick={() => setOpen(!open)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" />
+          </svg>
+          {t('gallery.filters')}
+          {filtered && ` (${count})`}
+        </button>
+      )}
+      {options && filters.data.years.length > 0 && (
+        <div className={open ? 'filters open' : 'filters'} id="filters">
           {KEYS.filter((key) => options[key].length > 0).map((key) => (
             <label key={key}>
               {t(`gallery.filter.${key}`)}

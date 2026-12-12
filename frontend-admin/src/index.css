@@ -448,6 +448,79 @@ legend {
   gap: 0.5rem;
 }
 
+/* photos of a work need the full width */
+.wide > fieldset.photo-set {
+  max-width: none;
+}
+
+/* chosen, not sent yet */
+.photos li.new {
+  outline: 2px dashed #888;
+  outline-offset: -2px;
+}
+
+.img-wait {
+  display: block;
+  align-self: stretch;
+  aspect-ratio: 1;
+  background: #eee;
+}
+
+/* error popup */
+.popup {
+  max-width: 28rem;
+  padding: 1.25rem 1.5rem;
+  border: 0;
+  border-radius: 6px;
+}
+
+.popup::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.admin .popup h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+  color: #b00020;
+}
+
+.popup ul {
+  margin: 0 0 1.25rem;
+  padding-left: 1.25rem;
+}
+
+/* "Zapisano poprawnie." at the top, gone after a few seconds */
+.toast {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #e6f4ea;
+  border: 1px solid #1e7e34;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  transform: translateX(-50%);
+  animation: toast-out 0.4s ease-in 4s forwards;
+}
+
+.toast button.link {
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #111;
+  text-decoration: none;
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 .poster-preview {
   display: block;
   width: 12rem;

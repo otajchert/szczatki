@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { api, message, SAVED } from '../api.js'
+import { Link, useNavigate, useParams } from 'react-router'
+import { api, message } from '../api.js'
 import AuthorsInput from '../components/AuthorsInput.jsx'
 import MarkdownHelp from '../components/MarkdownHelp.jsx'
 import NewType from '../components/NewType.jsx'
 import Photos from '../components/Photos.jsx'
+import Popup from '../components/Popup.jsx'
 import { dates, splitPast } from '../dates.js'
+import useFlash from '../useFlash.js'
 
 const EMPTY = {
   titlePl: '',
@@ -22,6 +24,18 @@ const EMPTY = {
 }
 
 const NEXT_YEAR = new Date().getFullYear() + 1
+
+// backend field -> line in the error popup
+const FIELD_TEXT = {
+  title: 'Wpisz tytuł w co najmniej jednym języku.',
+  description: 'Opis jest za długi.',
+  technique: 'Technika jest za długa.',
+  dimensions: 'Wymiary są za długie.',
+  year: `Podaj rok (1900–${NEXT_YEAR}).`,
+  type: 'Wybierz typ.',
+  authors: 'Dodaj co najmniej jednego autora.',
+  events: 'Lista wydarzeń się zmieniła. Odśwież stronę.',
+}
 
 const LANGS = [
   ['Pl', 'Polski'],
@@ -47,18 +61,21 @@ export default function WorkFormPage() {
 
 function WorkForm({ id }) {
   const navigate = useNavigate()
-  const location = useLocation()
   const [work, setWork] = useState(id ? null : EMPTY)
   const [slug, setSlug] = useState(null)
   const [images, setImages] = useState([])
+  // chosen photos, sent after the work is saved
+  const [pending, setPending] = useState([])
   const [types, setTypes] = useState(null)
   const [names, setNames] = useState([])
   const [events, setEvents] = useState([])
   const [lang, setLang] = useState('Pl')
   const [fields, setFields] = useState([])
   const [error, setError] = useState('')
-  const [saved, setSaved] = useState(Boolean(location.state?.saved))
+  // { title, lines } for the popup, also from a new work whose photos failed
+  const [problems, setProblems] = useFlash('problems')
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState('')
 
   useEffect(() => {
     api('types')
@@ -117,27 +134,64 @@ function WorkForm({ id }) {
     e.preventDefault()
     setBusy(true)
     setFields([])
-    setError('')
-    setSaved(false)
     const body = {
       ...work,
       year: work.year === '' ? null : Number(work.year),
       typeId: work.typeId === '' ? null : Number(work.typeId),
     }
+    let res
     try {
-      const res = await api(id ? `works/${id}` : 'works', { method: id ? 'PUT' : 'POST', body })
-      if (!id) {
-        // photos can be added from here on
-        navigate(`/prace/${res.id}`, { replace: true, state: { saved: true } })
-        return
-      }
-      setWork(toForm(res))
-      setSaved(true)
+      res = await api(id ? `works/${id}` : 'works', { method: id ? 'PUT' : 'POST', body })
     } catch (err) {
-      if (err.message === 'VALIDATION' && err.fields.length) setFields(err.fields)
-      else setError(message(err))
+      const bad = err.message === 'VALIDATION' ? err.fields : []
+      setFields(bad)
+      setProblems({
+        title: 'Nie zapisano',
+        lines: bad.length ? bad.map((f) => FIELD_TEXT[f] || 'Sprawdź formularz.') : [message(err)],
+      })
+      setBusy(false)
+      return
     }
+
+    // work is saved, now the new photos (a few seconds each)
+    const failed = []
+    for (let i = 0; i < pending.length; i++) {
+      const p = pending[i]
+      setProgress(`Wysyłanie zdjęć: ${i + 1} z ${pending.length}…`)
+      let image
+      try {
+        const data = new FormData()
+        data.append('file', p.file)
+        image = await api(`works/${res.id}/images`, { method: 'POST', body: data })
+      } catch (err) {
+        failed.push(`${p.file.name}: ${message(err)}`)
+        continue
+      }
+      if (p.altPl.trim() || p.altEn.trim()) {
+        try {
+          await api(`images/${image.id}`, { method: 'PUT', body: { altPl: p.altPl, altEn: p.altEn } })
+        } catch (err) {
+          failed.push(`${p.file.name}: zdjęcie dodane, ale bez opisu (${message(err)})`)
+        }
+      }
+    }
+
+    if (failed.length === 0) {
+      navigate('/prace', { state: { notice: 'Zapisano poprawnie.' } })
+      return
+    }
+    const photoProblems = { title: 'Praca zapisana, ale nie wszystkie zdjęcia zostały dodane', lines: failed }
+    if (!id) {
+      // the work exists now: go on on its page, so "Zapisz" doesn't add it twice
+      navigate(`/prace/${res.id}`, { replace: true, state: { problems: photoProblems } })
+      return
+    }
+    setWork(toForm(res))
+    setPending([])
+    reloadImages()
+    setProgress('')
     setBusy(false)
+    setProblems(photoProblems)
   }
 
   async function remove() {
@@ -246,10 +300,18 @@ function WorkForm({ id }) {
         </fieldset>
         {fields.includes('events') && <p className="error">Lista wydarzeń się zmieniła. Odśwież stronę.</p>}
 
+        <Photos
+          workId={id}
+          images={images}
+          reload={reloadImages}
+          pending={pending}
+          setPending={setPending}
+          busy={busy}
+        />
+
         {error && <p role="alert" className="error">{error}</p>}
-        {saved && <p role="status" className="notice">{SAVED}</p>}
         <div className="buttons">
-          <button disabled={busy}>Zapisz</button>
+          <button disabled={busy}>{busy ? progress || 'Zapisywanie…' : 'Zapisz'}</button>
           <Link to="/prace">Anuluj</Link>
           {id && (
             <button type="button" className="danger" onClick={remove}>
@@ -259,7 +321,7 @@ function WorkForm({ id }) {
         </div>
       </form>
 
-      {id && <Photos workId={id} images={images} setImages={setImages} reload={reloadImages} />}
+      {problems && <Popup title={problems.title} lines={problems.lines} onClose={() => setProblems(null)} />}
     </>
   )
 }
