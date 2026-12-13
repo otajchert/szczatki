@@ -1,9 +1,17 @@
 name: szczatki
 
+# docker keeps logs forever by default: at most 3 files of 10 MB per service
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   mysql:
     image: mysql:8.4
     restart: unless-stopped
+    logging: *logging
     mem_limit: 512m
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:?}
@@ -31,6 +39,7 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
+    logging: *logging
     mem_limit: 768m
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -66,6 +75,7 @@ services:
       context: .
       dockerfile: deploy/nginx/Dockerfile
     restart: unless-stopped
+    logging: *logging
     mem_limit: 64m
     ports:
       - "${HTTP_PORT:-80}:80"
@@ -91,6 +101,7 @@ services:
     # fixed, so restic sees locks of a killed run as stale after a rebuild
     hostname: backup
     restart: unless-stopped
+    logging: *logging
     mem_limit: 128m
     environment:
       TZ: Europe/Warsaw
@@ -118,6 +129,7 @@ services:
     image: axllent/mailpit:latest
     profiles: [local]
     restart: unless-stopped
+    logging: *logging
     mem_limit: 128m
     ports:
       - "127.0.0.1:8025:8025"
@@ -126,6 +138,7 @@ services:
     image: certbot/certbot:latest
     profiles: [server]
     restart: unless-stopped
+    logging: *logging
     mem_limit: 128m
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?}

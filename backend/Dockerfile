@@ -5,7 +5,8 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
-RUN apk add --no-cache vips-tools \
+# system fixes published since the base image was made
+RUN apk upgrade --no-cache && apk add --no-cache vips-tools \
     && addgroup -S app && adduser -S app -G app \
     && mkdir -p /data/originals /data/public /copies && chown -R app:app /data /copies
 # one thread: half the memory, other core stays free for the site
