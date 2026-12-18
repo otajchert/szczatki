@@ -1,4 +1,3 @@
-// "brak EN" when title or description is only in the other language
 export default function Missing({ item }) {
   return (
     <>

@@ -24,9 +24,7 @@ function gb(bytes) {
 }
 
 export default function App() {
-  // undefined = still asking the backend
   const [user, setUser] = useState(undefined)
-  // { used: percent, free: bytes } after adding something on a nearly full server
   const [disk, setDisk] = useState(null)
 
   useEffect(() => {

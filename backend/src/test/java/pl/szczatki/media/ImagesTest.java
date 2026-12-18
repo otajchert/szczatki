@@ -23,7 +23,6 @@ import org.springframework.mock.web.MockMultipartFile;
 
 import pl.szczatki.web.ApiException;
 
-// needs the vips command line, skipped without it (e.g. on windows)
 @EnabledIf("vipsInstalled")
 class ImagesTest {
 
@@ -73,7 +72,6 @@ class ImagesTest {
 
 	@Test
 	void phonePhotoIsTurnedUprightAndLosesItsMetadata() throws Exception {
-		// 600x400 pixels, exif says "turn 90", gps + camera name
 		byte[] photo = getClass().getResourceAsStream("/images/phone-portrait.jpg").readAllBytes();
 		UUID id = UUID.randomUUID();
 		Images.Saved saved = images.save(id, new MockMultipartFile("file", "IMG_1234.JPG", "image/jpeg", photo));
@@ -87,7 +85,6 @@ class ImagesTest {
 			String bytes = new String(Files.readAllBytes(file), ISO_8859_1);
 			assertFalse(bytes.contains("Exif") || bytes.contains("EXIF") || bytes.contains("TestCam"));
 		}
-		// original untouched
 		assertArrayEquals(photo, Files.readAllBytes(originals.resolve(id + ".jpg")));
 	}
 

@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// replaces spring's default /error page
 @RestController
 public class JsonErrorController implements ErrorController {
 

@@ -21,13 +21,11 @@ public class ApiExceptionHandler {
 		return ApiError.of(400);
 	}
 
-	// e.g. /works/not-a-uuid, ?page=abc
 	@ExceptionHandler(TypeMismatchException.class)
 	public ResponseEntity<ApiError> badParam() {
 		return ApiError.of(400);
 	}
 
-	// only uploads are multipart
 	@ExceptionHandler(MultipartException.class)
 	public ResponseEntity<ApiError> badUpload(MultipartException ex) {
 		if (ex instanceof MaxUploadSizeExceededException) {
@@ -43,7 +41,6 @@ public class ApiExceptionHandler {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> any(Exception ex) {
-		// spring mvc exceptions (404, 405, validation...) know their status
 		if (ex instanceof ErrorResponse er) {
 			return ApiError.of(er.getStatusCode().value());
 		}

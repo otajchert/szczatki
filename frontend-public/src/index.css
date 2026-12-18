@@ -1,16 +1,11 @@
-/* design A "Biała ściana": one typeface, no frames, works shown whole */
-
 :root {
   color-scheme: light;
   --fg: #000;
   --bg: #fff;
-  /* readable on white and on the wall */
   --muted: #666;
-  /* behind the home banner posters */
   --wall: #efede9;
 }
 
-/* dark: chosen with the button in the top bar */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --fg: #f2f2f2;
@@ -19,7 +14,6 @@
   --wall: #1c1c1c;
 }
 
-/* system setting, until the header has set data-theme */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
@@ -57,7 +51,6 @@ a {
   text-decoration: none;
 }
 
-/* keyboard focus, visible in light and dark */
 :focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 3px;
@@ -67,7 +60,6 @@ a {
   outline: none;
 }
 
-/* hidden until a Tab reaches it */
 .skip {
   position: absolute;
   top: 0.5rem;
@@ -83,7 +75,6 @@ a {
   transform: none;
 }
 
-/* empty space while a page loads, so nothing jumps when it arrives */
 .loading {
   min-height: 100vh;
 }
@@ -110,8 +101,6 @@ main.wrap {
   margin-bottom: 7rem;
 }
 
-/* every page but home: grey wall between the top bar and the footer, across the whole width;
-   inside it --bg is the wall, so dropdowns and buttons match */
 main.wall {
   --bg: var(--wall);
   margin-bottom: 0;
@@ -134,8 +123,6 @@ main.wall {
   margin: 2rem 0;
 }
 
-/* top bar */
-
 .top {
   position: relative;
 }
@@ -155,7 +142,6 @@ main.wall {
   height: 3rem;
 }
 
-/* links next to the logo, dark mode and PL | EN on the right */
 .nav {
   display: flex;
   flex: 1;
@@ -271,8 +257,6 @@ a.active {
   height: 1.75rem;
 }
 
-/* headings */
-
 .page {
   margin: 2rem 0 2.5rem;
   font-size: 1.75rem;
@@ -286,8 +270,6 @@ a.active {
   font-weight: 400;
   color: var(--muted);
 }
-
-/* works stand on one line, whole, never cropped */
 
 .grid {
   display: grid;
@@ -366,8 +348,6 @@ a.active {
   cursor: default;
 }
 
-/* work page */
-
 .main-image {
   display: block;
   width: 100%;
@@ -437,7 +417,6 @@ a.active {
   max-width: 38rem;
 }
 
-/* one enter in a description = new line */
 .text p,
 .text li {
   white-space: pre-line;
@@ -452,8 +431,6 @@ a.active {
   font-style: italic;
   color: var(--muted);
 }
-
-/* gallery filters */
 
 .filters {
   display: flex;
@@ -494,7 +471,6 @@ a.active {
   cursor: pointer;
 }
 
-/* phones only, see the media query */
 .filter-toggle {
   display: none;
   align-items: center;
@@ -517,8 +493,6 @@ a.active {
   stroke-linejoin: round;
 }
 
-/* about us */
-
 .about-photo {
   display: block;
   width: auto;
@@ -534,7 +508,6 @@ a.active {
   margin: 0 0 1rem;
 }
 
-/* several lines as typed in the admin */
 .address {
   white-space: pre-line;
 }
@@ -545,26 +518,20 @@ a.active {
   list-style: none;
 }
 
-/* events */
-
 .label {
   display: block;
   margin: 0 0 0.25rem;
   color: var(--muted);
 }
 
-/* home banner: one poster at a time, whole, fading into the next,
-   hung on a grey wall across the whole screen width */
 .banner {
   margin: 0 0 6rem;
   padding: 3.5rem 0 1.5rem;
   background: var(--wall);
-  /* full width without sideways scrolling: the shadow paints the band, clip-path cuts top and bottom */
   box-shadow: 0 0 0 100vmax var(--wall);
   clip-path: inset(0 -100vmax);
 }
 
-/* fixed height, so posters of different shapes don't move the page */
 .slides {
   position: relative;
   height: min(70vh, 40rem);
@@ -596,7 +563,6 @@ a.active {
   height: 100%;
 }
 
-/* lifted a little off the wall */
 .b-poster img {
   display: block;
   width: auto;
@@ -609,7 +575,6 @@ a.active {
     0 14px 32px rgb(0 0 0 / 0.12);
 }
 
-/* event without a poster */
 .b-text {
   display: flex;
   flex-direction: column;
@@ -635,7 +600,6 @@ a.active {
   cursor: pointer;
 }
 
-/* beside the poster; phones get them under it (.b-row) */
 .b-side {
   position: absolute;
   top: 50%;
@@ -654,7 +618,6 @@ a.active {
   display: none;
 }
 
-/* "2 / 3" and pause */
 .b-nav {
   display: flex;
   justify-content: center;
@@ -669,7 +632,6 @@ a.active {
   font-variant-numeric: tabular-nums;
 }
 
-/* big enough to tap */
 .b-pause {
   display: flex;
   justify-content: center;
@@ -713,7 +675,6 @@ a.active {
   margin-top: 3rem;
 }
 
-/* empty poster column keeps the text in line */
 .ev-list a {
   display: grid;
   grid-template-columns: 10rem 1fr;
@@ -741,7 +702,6 @@ a.active {
   line-height: 1.2;
 }
 
-/* past only greyed in the list, in colour on their own page and the home page */
 .ev-list .is-past img {
   filter: grayscale(100%);
 }
@@ -759,7 +719,6 @@ a.active {
   margin-top: 7rem;
 }
 
-/* event with a poster on wide screens: poster left, details right, both from the top */
 @media (min-width: 1001px) {
   .event-top {
     display: grid;
@@ -780,8 +739,6 @@ a.active {
     margin-top: 1rem;
   }
 
-  /* work with photos: photos left, text right next to them, both from the top
-     the photo column is as wide as the photo (portrait ones leave no gap) */
   .work.with-photo {
     display: grid;
     grid-template-columns: auto minmax(24rem, 1fr);
@@ -800,7 +757,6 @@ a.active {
     max-height: min(85vh, 56rem);
   }
 
-  /* wraps inside the photo column instead of widening it */
   .work .thumbs {
     justify-content: flex-start;
     width: 0;
@@ -813,7 +769,6 @@ a.active {
     margin-top: 1rem;
   }
 
-  /* about us: photo left, text and contact right next to it, both from the top */
   .about-body.with-photo {
     display: grid;
     grid-template-columns: auto minmax(24rem, 1fr);
@@ -831,8 +786,6 @@ a.active {
   }
 }
 
-/* full screen viewer, always dark */
-
 html:has(.viewer[open]) {
   overflow: hidden;
 }
@@ -848,7 +801,6 @@ html:has(.viewer[open]) {
   background: transparent;
   border: 0;
   overflow: hidden;
-  /* sideways moves are swipes, pinch zoom still works */
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
@@ -913,8 +865,6 @@ html:has(.viewer[open]) {
   text-align: center;
 }
 
-/* footer */
-
 .cols {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -932,8 +882,6 @@ html:has(.viewer[open]) {
 .cols a {
   color: var(--fg);
 }
-
-/* tablet and phone */
 
 @media (max-width: 1000px) {
   .grid {
@@ -968,7 +916,6 @@ html:has(.viewer[open]) {
     height: auto;
   }
 
-  /* phones: arrows under the poster, banner as tall as a portrait poster at full width */
   .banner {
     margin-bottom: 4rem;
     padding: 1.5rem 0 0.75rem;
@@ -996,7 +943,6 @@ html:has(.viewer[open]) {
     display: flex;
   }
 
-  /* one filter per row, opened by the button */
   .filters {
     display: none;
     flex-direction: column;

@@ -12,9 +12,7 @@ public final class Slugs {
 		return of(title, "praca");
 	}
 
-	// "Czerwona Rzeźba z Łodzi" -> czerwona-rzezba-z-lodzi
 	public static String of(String title, String fallback) {
-		// ł is a letter of its own, no accent to strip
 		String s = title.toLowerCase(Locale.ROOT).replace('ł', 'l');
 		s = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
 		s = s.replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");

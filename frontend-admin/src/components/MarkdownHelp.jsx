@@ -1,4 +1,3 @@
-// cheat sheet next to the description field
 export default function MarkdownHelp() {
   return (
     <aside className="md-help" id="md-hint">

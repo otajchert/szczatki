@@ -38,11 +38,9 @@ class BackupCopiesTest {
 		assertEquals("admin@test.local\n", Files.readString(request));
 		Files.setLastModifiedTime(request, FileTime.from(clock.instant()));
 
-		// asking again while it runs changes nothing
 		copies.start("other@test.local");
 		assertEquals("admin@test.local\n", Files.readString(request));
 
-		// nobody picked it up: the backup container is down
 		clock.plus(Duration.ofMinutes(2));
 		assertEquals(State.FAILED, copies.current().state());
 		assertEquals(State.RUNNING, copies.start("other@test.local").state());

@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// full screen photo: arrows, ← →, swipe; Esc, × or a click beside the photo closes
-// native <dialog>: keeps focus inside and is announced as a dialog
 export default function Viewer({ images, index, setIndex, alt, label, onClose }) {
   const { t } = useTranslation()
   const dialog = useRef(null)
@@ -28,7 +26,6 @@ export default function Viewer({ images, index, setIndex, alt, label, onClose })
     if (many && e.key === 'ArrowRight') go(1)
   }
 
-  // swipe on phones
   function down(e) {
     startX.current = e.clientX
     swiped.current = false
@@ -44,7 +41,6 @@ export default function Viewer({ images, index, setIndex, alt, label, onClose })
     }
   }
 
-  // beside the photo closes, but not the click that ends a swipe
   function click(e) {
     if (swiped.current) swiped.current = false
     else if (!e.target.closest('img, button')) close()

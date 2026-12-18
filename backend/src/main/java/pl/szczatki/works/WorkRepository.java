@@ -28,10 +28,8 @@ public interface WorkRepository extends JpaRepository<Work, UUID> {
 
 	List<Work> findAllByOrderByCreatedAtDescIdDesc();
 
-	// with photos = has a main image
 	List<Work> findTop8ByMainMediaIdNotNullOrderByCreatedAtDescIdDesc();
 
-	// gallery, null filter = all
 	@Query("""
 			select w from Work w where w.mainMediaId is not null
 			and (:year is null or w.year = :year)
@@ -39,7 +37,6 @@ public interface WorkRepository extends JpaRepository<Work, UUID> {
 			and (:author is null or w.id in (select w3.id from Work w3 join w3.authors a where a.id = :author))""")
 	Slice<Work> gallery(String event, Integer year, UUID author, Pageable pageable);
 
-	// filter values: only those with a visible work
 	@Query("""
 			select e from Event e where e.id in (select e2.id from Work w join w.events e2 where w.mainMediaId is not null)""")
 	List<Event> eventsWithVisibleWorks();
@@ -56,19 +53,15 @@ public interface WorkRepository extends JpaRepository<Work, UUID> {
 
 	List<Work> findByEventsIdAndMainMediaIdNotNull(UUID eventId, Sort sort);
 
-	// [event id, count]
 	@Query("select e.id, count(w) from Work w join w.events e group by e.id")
 	List<Object[]> countPerEvent();
 
-	// [work id, event id], for the admin list
 	@Query("select w.id, e.id from Work w join w.events e")
 	List<Object[]> eventLinks();
 
-	// [type id, count]
 	@Query("select w.type.id, count(w) from Work w group by w.type.id")
 	List<Object[]> countPerType();
 
-	// [author id, count]
 	@Query("select a.id, count(w) from Work w join w.authors a group by a.id")
 	List<Object[]> countPerAuthor();
 }

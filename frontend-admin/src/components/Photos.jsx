@@ -5,10 +5,8 @@ const MAX_BYTES = 25_000_000
 
 let nextKey = 0
 
-// "Główne" and "Usuń" of saved photos act at once; new photos and all descriptions wait for "Zapisz"
 export default function Photos({ workId, images, reload, pending, setPending, alts, setAlts, busy }) {
   const [errors, setErrors] = useState([])
-  // no saved photo yet: the first new one becomes the main one
   const firstIsMain = images.length === 0
 
   function choose(e) {
@@ -16,14 +14,13 @@ export default function Photos({ workId, images, reload, pending, setPending, al
     e.target.value = ''
     const problems = []
     for (const file of files) {
-      // don't send 100 MB just to hear it's too big
       if (file.size > MAX_BYTES) {
         problems.push(`${file.name}: ${message(new Error('IMAGE_TOO_LARGE'))}`)
         continue
       }
       const key = ++nextKey
       setPending((list) => [...list, { key, file, preview: null, altPl: '', altEn: '' }])
-      // data: url, the csp doesn't allow blob:
+      // csp blocks blob:
       const reader = new FileReader()
       reader.onload = () =>
         setPending((list) => list.map((p) => (p.key === key ? { ...p, preview: reader.result } : p)))
@@ -44,7 +41,6 @@ export default function Photos({ workId, images, reload, pending, setPending, al
     setPending((list) => list.filter((p) => p.key !== key))
   }
 
-  // description of a saved photo: what was typed, else what's saved
   function savedAlt(img) {
     return alts[img.id] || { altPl: img.altPl || '', altEn: img.altEn || '' }
   }

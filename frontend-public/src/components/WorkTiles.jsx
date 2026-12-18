@@ -2,8 +2,6 @@ import { Link } from 'react-router'
 import { pick, srcSet } from '../api.js'
 import { sectionPath, useLang } from '../routes.js'
 
-// grid of works, whole photos standing on one line
-// eager = how many first tiles load right away (on screen at once)
 export default function WorkTiles({ works, eager = 0 }) {
   const lang = useLang()
   return (
@@ -12,7 +10,6 @@ export default function WorkTiles({ works, eager = 0 }) {
         <li key={w.slug}>
           <Link to={sectionPath(lang, 'gallery', w.slug)}>
             <span className="cell">
-              {/* title is right below, so no alt */}
               <img
                 src={w.image.w400}
                 srcSet={srcSet(w.image)}

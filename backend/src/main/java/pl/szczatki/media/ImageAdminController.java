@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import pl.szczatki.web.ApiException;
 
-// photo descriptions (alt) for any photo: works, posters, about us
 @RestController
 @RequestMapping("/api/admin/images")
 public class ImageAdminController {

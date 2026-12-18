@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { api, message, PASSWORDS_DIFFER } from '../api.js'
 
-// link from the email: /ustaw-haslo#token=...
 export default function SetPassword() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -11,7 +10,6 @@ export default function SetPassword() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  // token out of the address bar (history, screenshots)
   useEffect(() => {
     if (location.hash) navigate('/ustaw-haslo', { replace: true })
   }, [location.hash, navigate])

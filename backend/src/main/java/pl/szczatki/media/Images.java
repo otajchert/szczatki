@@ -10,6 +10,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BiFunction;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +21,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import pl.szczatki.web.ApiException;
 
-// files on disk, resizing with the vips command line
 @Component
 public class Images {
 
@@ -33,6 +34,9 @@ public class Images {
 	public record Saved(String originalFile, int width, int height) {
 	}
 
+	public record Replaced(ImageView image, String oldFile) {
+	}
+
 	private final Path originals;
 	private final Path published;
 
@@ -41,7 +45,6 @@ public class Images {
 		this.published = published;
 	}
 
-	// original as uploaded (with metadata) + upright webp versions without metadata
 	public Saved save(UUID id, MultipartFile file) throws IOException {
 		if (file.getSize() > MAX_BYTES) {
 			throw new ApiException(413, "IMAGE_TOO_LARGE");
@@ -65,13 +68,11 @@ public class Images {
 			if ((long) width * height > MAX_PIXELS) {
 				throw new ApiException(413, "IMAGE_TOO_LARGE");
 			}
-			// no exif = no field. 5-8 = stored on its side
 			boolean turned = Integer.parseInt(header.getOrDefault("orientation", "1")) >= 5;
 
 			Path biggest = published.resolve(id + "-2000.webp");
 			run("vips", "thumbnail", original.toString(), biggest + "[Q=80,keep=none]", "2000",
 					"--height", "10000000", "--size", "down", "--output-profile", "srgb");
-			// from the 2000 one, much faster than decoding a big png again
 			for (int w : new int[] {1200, 400}) {
 				run("vips", "thumbnail", biggest.toString(), published.resolve(id + "-" + w + ".webp") + "[Q=80,keep=none]",
 						String.valueOf(w), "--height", "10000000", "--size", "down");
@@ -85,7 +86,27 @@ public class Images {
 		}
 	}
 
+	public <T> T add(MultipartFile file, BiFunction<UUID, Saved, T> store) throws IOException {
+		UUID id = UUID.randomUUID();
+		Saved saved = save(id, file);
+		try {
+			return store.apply(id, saved);
+		} catch (RuntimeException e) {
+			delete(saved.originalFile());
+			throw e;
+		}
+	}
+
+	public ImageView replace(MultipartFile file, BiFunction<UUID, Saved, Replaced> store) throws IOException {
+		Replaced result = add(file, store);
+		delete(result.oldFile());
+		return result.image();
+	}
+
 	public void delete(String originalFile) {
+		if (originalFile == null) {
+			return;
+		}
 		String id = originalFile.substring(0, originalFile.indexOf('.'));
 		try {
 			Files.deleteIfExists(originals.resolve(originalFile));
@@ -101,7 +122,6 @@ public class Images {
 		return "/media/" + id + "-" + width + ".webp";
 	}
 
-	// by content, not by extension
 	static String format(byte[] head) {
 		if (head.length >= 3 && (head[0] & 0xff) == 0xff && (head[1] & 0xff) == 0xd8 && (head[2] & 0xff) == 0xff) {
 			return "jpg";
@@ -116,13 +136,12 @@ public class Images {
 		return null;
 	}
 
-	// "width: 4032" lines -> map
 	static Map<String, String> header(Path file) throws IOException {
 		Map<String, String> fields = new HashMap<>();
 		for (String line : run("vipsheader", "-a", file.toString()).split("\n")) {
 			int i = line.indexOf(": ");
 			if (i > 0) {
-				// first wins, text chunks further down can't fake width
+				// first wins, png text can't fake width
 				fields.putIfAbsent(line.substring(0, i), line.substring(i + 2).trim());
 			}
 		}
@@ -130,18 +149,24 @@ public class Images {
 	}
 
 	private static String run(String... cmd) throws IOException {
-		Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
-		String out = new String(p.getInputStream().readAllBytes()).trim();
+		Path out = Files.createTempFile("vips", ".txt");
 		try {
-			if (p.waitFor() != 0) {
-				// broken file mostly
-				log.warn("{} failed: {}", cmd[0], out);
+			Process p = new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(out.toFile()).start();
+			if (!p.waitFor(60, TimeUnit.SECONDS)) {
+				p.destroyForcibly().waitFor();
+				throw new IOException(cmd[0] + " timed out");
+			}
+			String text = new String(Files.readAllBytes(out)).trim();
+			if (p.exitValue() != 0) {
+				log.warn("{} failed: {}", cmd[0], text);
 				throw new ApiException(400, "INVALID_IMAGE");
 			}
+			return text;
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new IOException(e);
+		} finally {
+			Files.deleteIfExists(out);
 		}
-		return out;
 	}
 }

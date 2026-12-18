@@ -93,7 +93,6 @@ class AdminLoginTest {
 		sync.sync("lock@test.local");
 		setPassword("lock@test.local", "right-password-1");
 
-		// different ips, so only the account counts
 		for (int i = 0; i < 5; i++) {
 			assertThat(logins.login("lock@test.local", "wrong-password", "10.2.0." + i)).isNull();
 		}
@@ -143,13 +142,36 @@ class AdminLoginTest {
 	}
 
 	@Test
+	void newPasswordLogsOutTheOtherSessions() throws Exception {
+		sync.sync("two@test.local");
+		setPassword("two@test.local", "first-password-1");
+		MockHttpSession laptop = login("two@test.local", "first-password-1");
+		MockHttpSession phone = login("two@test.local", "first-password-1");
+
+		mvc.perform(post("/api/admin/auth/change-password").session(laptop).with(csrf())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"currentPassword\":\"first-password-1\",\"newPassword\":\"second-password-1\"}"))
+				.andExpect(status().isNoContent());
+		mvc.perform(get("/api/admin/auth/me").session(phone))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.error").value("UNAUTHORIZED"));
+		mvc.perform(get("/api/admin/auth/me").session(laptop))
+				.andExpect(status().isOk());
+
+		mvc.perform(post("/api/admin/auth/reset").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"token\":\"" + requestLink("two@test.local") + "\",\"password\":\"third-password-1\"}"))
+				.andExpect(status().isNoContent());
+		mvc.perform(get("/api/admin/auth/me").session(laptop))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void onlyTheNewestLinkWorksAndOnlyOnce() {
 		sync.sync("reset@test.local");
 		String older = requestLink("reset@test.local");
 		String newest = requestLink("reset@test.local");
 
 		assertThatThrownBy(() -> resets.reset(older, "new-password-1")).hasMessage("INVALID_OR_EXPIRED_TOKEN");
-		// weak password doesn't use up the link
 		assertThatThrownBy(() -> resets.reset(newest, "too-short")).hasMessage("WEAK_PASSWORD");
 		resets.reset(newest, "new-password-1");
 		assertThat(logins.login("reset@test.local", "new-password-1", "10.4.0.1")).isEqualTo("reset@test.local");
@@ -175,7 +197,6 @@ class AdminLoginTest {
 		}
 	}
 
-	// forgot runs async, wait for the mail and take the token from the link
 	private String requestLink(String email) {
 		clearInvocations(mail);
 		resets.forgot(email);
@@ -183,6 +204,14 @@ class AdminLoginTest {
 		verify(mail, timeout(5000)).send(msg.capture());
 		String text = msg.getValue().getText();
 		return text.substring(text.indexOf("#token=") + 7).lines().findFirst().orElseThrow();
+	}
+
+	private MockHttpSession login(String email, String password) throws Exception {
+		return (MockHttpSession) mvc
+				.perform(post("/api/admin/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+						.content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
+				.andExpect(status().isOk())
+				.andReturn().getRequest().getSession(false);
 	}
 
 	private AdminUser admin(String email) {

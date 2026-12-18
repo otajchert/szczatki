@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import pl.szczatki.web.ApiException;
 
-// authors get created through the work form, no POST here
 @RestController
 @RequestMapping("/api/admin/authors")
 public class AuthorController {
@@ -45,7 +44,6 @@ public class AuthorController {
 				.toList();
 	}
 
-	// new name shows on every work
 	@PutMapping("/{id}")
 	public AuthorView rename(@PathVariable UUID id, @RequestBody NameForm form) {
 		Author author = find(id);

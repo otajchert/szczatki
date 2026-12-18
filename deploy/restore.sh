@@ -1,9 +1,5 @@
 #!/bin/bash
-# brings back a backup (database + photos), run from the repository folder
-#   ./deploy/restore.sh          list backups
-#   ./deploy/restore.sh latest   restore the newest one (or an id from the list)
 set -eo pipefail
-# git bash on windows: leave /paths alone
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 
@@ -12,7 +8,6 @@ if [ -z "$1" ]; then
   exit
 fi
 
-# real id now, "latest" changes after the safety backup below
 id=$(docker compose exec -T backup restic snapshots "$1" --json < /dev/null | grep -o '"short_id":"[0-9a-f]*"' | cut -d'"' -f4 || true)
 if [ -z "$id" ]; then
   echo "No backup '$1'. ./deploy/restore.sh shows the list."

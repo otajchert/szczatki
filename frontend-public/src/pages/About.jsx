@@ -21,7 +21,6 @@ export default function About() {
     <article className="about">
       <h1 className="page">{t('nav.about')}</h1>
       {page.error && <p role="alert">{t('error')}</p>}
-      {/* wide screens: photo left, text and contact right */}
       <div className={photo ? 'about-body with-photo' : 'about-body'}>
         {photo && (
           <img

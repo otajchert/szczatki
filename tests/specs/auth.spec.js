@@ -3,8 +3,6 @@ import { expect, test } from '@playwright/test'
 const adminPath = process.env.ADMIN_PATH
 const auth = '/api/admin/auth'
 
-// only reads or requests that get refused, nothing changes on the server
-
 test('admin api refuses everything without login', async ({ request }) => {
   const calls = [
     ['GET', `${auth}/me`],
@@ -55,7 +53,6 @@ test('bad link and bad input get json errors', async ({ request }) => {
   const { token } = await (await request.get(`${auth}/csrf`)).json()
   const headers = { 'X-CSRF-TOKEN': token }
 
-  // link is checked before the password
   let res = await request.post(`${auth}/reset`, { headers, data: { token: 'bla-bla-bla', password: 'short' } })
   expect(res.status()).toBe(400)
   expect(await res.json()).toEqual({ error: 'INVALID_OR_EXPIRED_TOKEN' })
@@ -73,7 +70,6 @@ test('bad link and bad input get json errors', async ({ request }) => {
 })
 
 test('admin pages in polish, link token leaves the address bar', async ({ page }) => {
-  // not logged in -> login page
   await page.goto(`/${adminPath}/zmien-haslo`)
   await expect(page).toHaveURL(new RegExp(`/${adminPath}/logowanie`))
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible()
@@ -85,7 +81,6 @@ test('admin pages in polish, link token leaves the address bar', async ({ page }
   await expect(page).toHaveURL(new RegExp(`/${adminPath}/nie-pamietam-hasla`))
   await expect(page.getByRole('button', { name: 'Wyślij link' })).toBeVisible()
 
-  // made-up link
   await page.goto(`/${adminPath}/ustaw-haslo#token=bla-bla-bla`)
   await expect(page.getByText('Od 10 do 64 znaków')).toBeVisible()
   await expect(page).not.toHaveURL(/token/)

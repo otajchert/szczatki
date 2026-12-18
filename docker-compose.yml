@@ -1,6 +1,5 @@
 name: szczatki
 
-# docker keeps logs forever by default: at most 3 files of 10 MB per service
 x-logging: &logging
   driver: json-file
   options:
@@ -47,7 +46,6 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
-      # for the password link in emails
       ADMIN_PATH: ${ADMIN_PATH:?}
       SITE_BASE_URL: ${SITE_BASE_URL:?}
       SMTP_HOST: ${SMTP_HOST:?}
@@ -98,7 +96,7 @@ services:
 
   backup:
     build: ./deploy/backup
-    # fixed, so restic sees locks of a killed run as stale after a rebuild
+    # fixed for restic locks
     hostname: backup
     restart: unless-stopped
     logging: *logging
@@ -110,7 +108,6 @@ services:
       MYSQL_PWD: ${MYSQL_PASSWORD}
       RESTIC_REPOSITORY: /backups
       RESTIC_PASSWORD: ${RESTIC_PASSWORD:?}
-      # restic under 128m (~75m peak), photos don't compress anyway
       RESTIC_COMPRESSION: "off"
       GOMAXPROCS: 2
       GOMEMLIMIT: 60MiB
@@ -119,7 +116,6 @@ services:
       - media_originals:/data/originals
       - media_public:/data/public
       - backup_copies:/copies
-    # declared as a volume in the mysql image, nothing is stored there
     tmpfs: /var/lib/mysql
     depends_on:
       mysql:
@@ -146,7 +142,6 @@ services:
     volumes:
       - letsencrypt:/etc/letsencrypt
       - certbot_www:/var/www/certbot
-    # renew only does something when < 30 days left
     entrypoint: /bin/sh
     command: -c "trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done"
 
@@ -154,8 +149,7 @@ volumes:
   mysql_data:
   letsencrypt:
   certbot_www:
-  media_originals: # backend only, never served
+  media_originals:
   media_public:
   backups:
-  # the newest copy for download in the admin panel
   backup_copies:

@@ -65,21 +65,16 @@ public class EventService {
 		}
 	}
 
-	// the order of events everywhere: ongoing and upcoming by start, earliest first (so ongoing on top),
-	// then past, latest ended first
 	public static Ordered ordered(Collection<Event> all, LocalDate today) {
 		List<Event> current = all.stream().filter(e -> e.status(today) != Status.PAST).sorted(BY_START).toList();
 		List<Event> past = all.stream().filter(e -> e.status(today) == Status.PAST).sorted(BY_END.reversed()).toList();
 		return new Ordered(current, past);
 	}
 
-	// work page links, same order as everywhere
 	public static List<Link> links(Collection<Event> list, LocalDate today) {
 		return ordered(list, today).all().stream()
 				.map(e -> new Link(e.getSlug(), e.getTitlePl(), e.getTitleEn(), e.status(today))).toList();
 	}
-
-	// public
 
 	@Transactional(readOnly = true)
 	public Lists lists() {
@@ -88,8 +83,6 @@ public class EventService {
 		return new Lists(tiles(o.current(), today), tiles(o.past(), today));
 	}
 
-	// home banner: up to 3 ongoing and upcoming in the usual order (ongoing first),
-	// only when there are none the 3 latest past
 	@Transactional(readOnly = true)
 	public List<Tile> featured() {
 		LocalDate today = today();
@@ -106,8 +99,6 @@ public class EventService {
 				t.status(), t.poster(), e.getDescriptionPl(), e.getDescriptionEn(), e.getVenueAddress(),
 				e.getExternalUrl(), works.tilesForEvent(e.getId()));
 	}
-
-	// admin
 
 	@Transactional(readOnly = true)
 	public List<AdminItem> adminList() {
@@ -140,7 +131,6 @@ public class EventService {
 	public AdminEvent create(Form form) {
 		Event e = new Event();
 		fill(e, form);
-		// once, never changes
 		String base = Slugs.of(e.getTitlePl() != null ? e.getTitlePl() : e.getTitleEn(), "wydarzenie");
 		String slug = base;
 		for (int i = 2; events.existsBySlug(slug); i++) {
@@ -158,37 +148,30 @@ public class EventService {
 		return adminView(e);
 	}
 
-	// works stay, links go with the event (db cascade). returns the poster file to delete or null
 	@Transactional
 	public String delete(UUID id) {
 		Event e = find(id);
-		Media poster = e.getPosterMediaId() == null ? null : media.findById(e.getPosterMediaId()).orElse(null);
+		UUID poster = e.getPosterMediaId();
 		events.delete(e);
-		if (poster == null) {
-			return null;
-		}
-		media.delete(poster);
-		return poster.getOriginalFile();
-	}
-
-	public record NewPoster(ImageView image, String oldFile) {
+		return media.remove(poster);
 	}
 
 	@Transactional
-	public NewPoster setPoster(UUID id, UUID mediaId, Images.Saved saved) {
+	public Images.Replaced setPoster(UUID id, UUID mediaId, Images.Saved saved) {
 		Event e = find(id);
-		String old = removePoster(e);
+		String old = media.remove(e.getPosterMediaId());
 		Media m = media.save(new Media(mediaId, saved, Media.EVENT, id, 1));
 		e.setPosterMediaId(mediaId);
-		return new NewPoster(ImageView.forAdmin(m), old);
+		return new Images.Replaced(ImageView.forAdmin(m), old);
 	}
 
 	@Transactional
 	public String deletePoster(UUID id) {
-		return removePoster(find(id));
+		Event e = find(id);
+		String old = media.remove(e.getPosterMediaId());
+		e.setPosterMediaId(null);
+		return old;
 	}
-
-	// helpers
 
 	private LocalDate today() {
 		return LocalDate.ofInstant(clock.instant(), zone);
@@ -196,16 +179,6 @@ public class EventService {
 
 	private Event find(UUID id) {
 		return events.findById(id).orElseThrow(() -> new ApiException(404, "NOT_FOUND"));
-	}
-
-	private String removePoster(Event e) {
-		Media old = e.getPosterMediaId() == null ? null : media.findById(e.getPosterMediaId()).orElse(null);
-		e.setPosterMediaId(null);
-		if (old == null) {
-			return null;
-		}
-		media.delete(old);
-		return old.getOriginalFile();
 	}
 
 	private void fill(Event e, Form f) {
@@ -261,7 +234,6 @@ public class EventService {
 		e.setExternalUrl(externalUrl);
 	}
 
-	// "2026-03-12" -> date, empty -> null, anything else -> MIN (= wrong)
 	static LocalDate date(String s) {
 		s = clean(s);
 		if (s == null) {
@@ -276,7 +248,7 @@ public class EventService {
 	}
 
 	private AdminEvent adminView(Event e) {
-		Media poster = e.getPosterMediaId() == null ? null : media.findById(e.getPosterMediaId()).orElse(null);
+		Media poster = media.find(e.getPosterMediaId());
 		return new AdminEvent(e.getId(), e.getSlug(), e.getTitlePl(), e.getTitleEn(), e.getDescriptionPl(),
 				e.getDescriptionEn(), e.getStartDate(), e.getEndDate(), e.getTimeInfo(), e.getVenueName(),
 				e.getVenueAddress(), e.getExternalUrl(), e.status(today()),

@@ -6,7 +6,6 @@ import Contact from './Contact.jsx'
 export default function Footer() {
   const lang = useLang()
   const { data } = useApi('settings')
-  // privacy note in the other language when missing, no notice
   const [privacy, privacyLang] = data ? pick(data, 'privacyNote', lang) : ['', lang]
   return (
     <footer className="footer">

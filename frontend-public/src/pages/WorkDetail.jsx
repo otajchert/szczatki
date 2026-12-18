@@ -27,12 +27,10 @@ function Work({ work }) {
   const [title] = pick(work, 'title', lang)
   const [description, descriptionLang] = pick(work, 'description', lang)
   const [technique] = pick(work, 'technique', lang)
-  // big photo on top, thumbnails switch it
   const [shown, setShown] = useState(0)
   const main = work.images[shown]
   const [viewer, setViewer] = useState(false)
   const opener = useRef(null)
-  // photo description from the admin, else the title
   const alt = (img) => pick(img, 'alt', lang)[0] || title
   usePageTitle(title)
 

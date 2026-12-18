@@ -60,7 +60,6 @@ public class PasswordService {
 		this.clock = clock;
 	}
 
-	// in the background, so response time says nothing about the email
 	@Async
 	public void forgot(String email) {
 		AdminUser admin = admins.findByEmail(email).filter(AdminUser::isActive).orElse(null);
@@ -89,15 +88,13 @@ public class PasswordService {
 			mail.send(msg);
 			log.info("Password link sent: {}", email);
 		} catch (MailException e) {
-			// not sent -> doesn't count for the hourly limit
 			tokens.delete(saved);
-			// no token or link in the log
 			log.error("Password link email to {} failed: {}", email, e.getMostSpecificCause().toString());
 		}
 	}
 
 	@Transactional
-	public void reset(String token, String password) {
+	public String reset(String token, String password) {
 		PasswordResetToken t = tokens.findByTokenHash(Passwords.sha256(token)).orElse(null);
 		Instant now = clock.instant();
 		if (t == null || t.getUsedAt() != null || !now.isBefore(t.getExpiresAt())) {
@@ -115,9 +112,9 @@ public class PasswordService {
 		admin.setLockedUntil(null);
 		t.setUsedAt(now);
 		log.info("Password set: {}", admin.getEmail());
+		return admin.getEmail();
 	}
 
-	// keep the failed attempt even though we throw
 	@Transactional(noRollbackFor = ApiException.class)
 	public void change(String email, String currentPassword, String newPassword) {
 		AdminUser admin = admins.findByEmail(email).orElseThrow();

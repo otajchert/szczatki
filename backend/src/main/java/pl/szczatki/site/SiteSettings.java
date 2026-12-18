@@ -11,7 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 
-// contact details for the footer and about us, one row (id 1)
 @Entity
 public class SiteSettings {
 

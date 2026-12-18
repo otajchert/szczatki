@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getJson } from './api.js'
 
-// {data} or {error} for this path, {} while loading
 export default function useApi(path) {
   const [result, setResult] = useState({})
 

@@ -1,4 +1,3 @@
-// address, then email + links; empty ones left out (footer and about us)
 export default function Contact({ settings }) {
   const { address, email, socials } = settings
   return (

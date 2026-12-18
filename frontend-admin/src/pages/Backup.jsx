@@ -3,7 +3,6 @@ import { api, message } from '../api.js'
 
 const FILE = '/api/admin/backup/file'
 
-// attachment: the browser saves it, the page stays
 function download() {
   window.location.assign(FILE)
 }
@@ -19,13 +18,10 @@ function when(instant) {
 }
 
 export default function Backup() {
-  // { state: NONE | RUNNING | READY | FAILED, fileName, size, createdAt }
   const [copy, setCopy] = useState(null)
   const [error, setError] = useState('')
-  // download by itself when the copy this person asked for is ready
   const asked = useRef(false)
 
-  // first look, then every 3 s while it's being made
   useEffect(() => {
     if (copy && copy.state !== 'RUNNING') return
     const timer = setTimeout(

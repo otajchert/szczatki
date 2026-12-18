@@ -1,25 +1,18 @@
 #!/bin/bash
-# backup every night at 03:00 (TZ from compose) and copies asked for in the admin panel,
-# one after the other, so a copy is never packed while old backups are removed
-# docker stop ends the wait
 trap exit TERM
 
-# the backend (another user) leaves its requests here
 mkdir -p /copies
 chmod 1777 /copies
-# a copy cut off by a restart
 if grep -qx running /copies/status 2>/dev/null; then
   echo failed > /copies/status
 fi
 
-# started after 03:00: first nightly backup tomorrow
 [ "$(date +%H)" -lt 3 ] || night=$(date +%F)
 echo "$(date '+%F %T') next backups every night at 03:00"
 while :; do
   if [ "$(date +%H)" -ge 3 ] && [ "$night" != "$(date +%F)" ]; then
     night=$(date +%F)
     backup --prune > /dev/null
-    # copies for download stay a day
     find /copies -maxdepth 1 -name 'szczatki-kopia-*.tar' -mmin +1440 -delete
   fi
   if [ -f /copies/request ]; then

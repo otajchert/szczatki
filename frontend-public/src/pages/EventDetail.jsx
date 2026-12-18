@@ -35,7 +35,6 @@ function Event({ event }) {
 
   return (
     <article className="event">
-      {/* poster left, details right on wide screens */}
       <div className={poster ? 'event-top' : undefined}>
         {poster && (
           <button

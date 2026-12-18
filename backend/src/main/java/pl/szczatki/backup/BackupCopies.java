@@ -14,11 +14,6 @@ import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-// one file with all backups, downloaded in the admin panel
-// the backend only asks, the backup container makes it (deploy/backup/copy), in a folder both share:
-//   request   asked for, the container picks it up within seconds
-//   status    running | ok <file name> | failed
-//   szczatki-kopia-<date>.tar   the newest copy
 @Component
 public class BackupCopies {
 
@@ -33,7 +28,6 @@ public class BackupCopies {
 		}
 	}
 
-	// asked, but nobody picked it up: the backup container isn't running
 	static final Duration NO_ANSWER = Duration.ofMinutes(1);
 
 	private static final Pattern NAME = Pattern.compile("szczatki-kopia-[0-9_-]+\\.tar");
@@ -69,13 +63,11 @@ public class BackupCopies {
 		}
 	}
 
-	// the finished copy, null if there's none
 	public Path file() {
 		Copy copy = current();
 		return copy.state() == State.READY ? dir.resolve(copy.fileName()) : null;
 	}
 
-	// one at a time: while one is made, asking again changes nothing
 	public synchronized Copy start(String email) {
 		Copy now = current();
 		if (now.state() == State.RUNNING) {
@@ -91,7 +83,6 @@ public class BackupCopies {
 		return Copy.of(State.RUNNING);
 	}
 
-	// "ok <name>" -> the file, if it's still there (old copies are removed after a day)
 	private Path finished(String status) {
 		if (!status.startsWith("ok ")) {
 			return null;
@@ -104,7 +95,6 @@ public class BackupCopies {
 		return Files.isRegularFile(file) ? file : null;
 	}
 
-	// the container may remove a file between two looks
 	private static Instant modified(Path file) throws IOException {
 		try {
 			return Files.getLastModifiedTime(file).toInstant();

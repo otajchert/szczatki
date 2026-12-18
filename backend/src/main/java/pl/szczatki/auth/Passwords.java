@@ -26,7 +26,7 @@ public class Passwords {
 		return length >= 10 && length <= 64 && !password.equalsIgnoreCase(email);
 	}
 
-	// hex, 64 chars. bcrypt takes max 72 bytes, polish letters are 2 bytes each
+	// bcrypt max 72 bytes
 	static String sha256(String text) {
 		try {
 			byte[] hash = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));

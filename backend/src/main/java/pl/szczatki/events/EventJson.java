@@ -8,13 +8,11 @@ import pl.szczatki.events.Event.Status;
 import pl.szczatki.media.ImageView;
 import pl.szczatki.works.WorkJson;
 
-// request / response shapes
 public final class EventJson {
 
 	private EventJson() {
 	}
 
-	// dates as "2026-03-12" strings, checked by hand
 	public record Form(String titlePl, String titleEn, String descriptionPl, String descriptionEn, String startDate,
 			String endDate, String timeInfo, String venueName, String venueAddress, String externalUrl) {
 	}
@@ -40,7 +38,6 @@ public final class EventJson {
 	public record Lists(List<Tile> current, List<Tile> past) {
 	}
 
-	// on the work page
 	public record Link(String slug, String titlePl, String titleEn, Status status) {
 	}
 }

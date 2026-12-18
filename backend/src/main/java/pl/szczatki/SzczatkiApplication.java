@@ -11,7 +11,6 @@ import org.springframework.scheduling.annotation.EnableAsync;
 public class SzczatkiApplication {
 
 	public static void main(String[] args) {
-		// db in utc
 		TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
 		SpringApplication.run(SzczatkiApplication.class, args);
 	}

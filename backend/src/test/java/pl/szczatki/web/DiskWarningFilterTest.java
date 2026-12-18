@@ -21,14 +21,12 @@ class DiskWarningFilterTest {
 		MockHttpServletResponse res = new MockHttpServletResponse();
 		MockFilterChain chain = new MockFilterChain();
 		new DiskWarningFilter(dir, warnAt).doFilter(new MockHttpServletRequest(method, uri), res, chain);
-		// the save itself always goes on
 		assertNotNull(chain.getRequest());
 		return res;
 	}
 
 	@Test
 	void addingSomethingOnAFullDiskGetsTheNumbers() throws Exception {
-		// 0 % = always "full"
 		MockHttpServletResponse res = send(0, "POST", "/api/admin/works");
 		assertNotNull(res.getHeader("X-Disk-Used"));
 		assertTrue(Long.parseLong(res.getHeader("X-Disk-Free")) > 0);

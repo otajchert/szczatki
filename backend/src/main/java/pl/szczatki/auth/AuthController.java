@@ -16,6 +16,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.session.SessionInformation;
+import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -40,7 +42,6 @@ public class AuthController {
 	record ForgotRequest(@NotBlank @Email @Size(max = 254) String email) {
 	}
 
-	// only NotNull, empty -> INVALID_OR_EXPIRED_TOKEN / WEAK_PASSWORD
 	record ResetRequest(@NotNull String token, @NotNull String password) {
 	}
 
@@ -49,11 +50,13 @@ public class AuthController {
 
 	private final LoginService logins;
 	private final PasswordService passwords;
+	private final SessionRegistry sessions;
 	private final HttpSessionSecurityContextRepository contextRepo = new HttpSessionSecurityContextRepository();
 
-	public AuthController(LoginService logins, PasswordService passwords) {
+	public AuthController(LoginService logins, PasswordService passwords, SessionRegistry sessions) {
 		this.logins = logins;
 		this.passwords = passwords;
+		this.sessions = sessions;
 	}
 
 	@GetMapping("/csrf")
@@ -72,13 +75,13 @@ public class AuthController {
 			throw new ApiException(401, "INVALID_CREDENTIALS");
 		}
 
-		// new session id after login
 		req.getSession();
 		req.changeSessionId();
 		SecurityContext ctx = SecurityContextHolder.createEmptyContext();
 		ctx.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(email, null, List.of()));
 		SecurityContextHolder.setContext(ctx);
 		contextRepo.saveContext(ctx, req, res);
+		sessions.registerNewSession(req.getSession().getId(), email);
 		return new Me(email);
 	}
 
@@ -93,7 +96,6 @@ public class AuthController {
 		return new Me(auth.getName());
 	}
 
-	// same answer for any email
 	@PostMapping("/forgot")
 	public ResponseEntity<Map<String, String>> forgot(@Valid @RequestBody ForgotRequest body) {
 		passwords.forgot(body.email().trim().toLowerCase());
@@ -102,17 +104,26 @@ public class AuthController {
 
 	@PostMapping("/reset")
 	public ResponseEntity<Void> reset(@Valid @RequestBody ResetRequest body) {
-		passwords.reset(body.token(), body.password());
+		endSessions(passwords.reset(body.token(), body.password()), null);
 		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/change-password")
-	public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest body, Authentication auth) {
+	public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest body, Authentication auth,
+			HttpServletRequest req) {
 		passwords.change(auth.getName(), body.currentPassword(), body.newPassword());
+		endSessions(auth.getName(), req.getSession().getId());
 		return ResponseEntity.noContent().build();
 	}
 
-	// nginx sets X-Real-IP, overwriting whatever the browser sent
+	private void endSessions(String email, String keep) {
+		for (SessionInformation s : sessions.getAllSessions(email, false)) {
+			if (!s.getSessionId().equals(keep)) {
+				s.expireNow();
+			}
+		}
+	}
+
 	static String clientIp(HttpServletRequest req) {
 		String ip = req.getHeader("X-Real-IP");
 		return ip != null ? ip : req.getRemoteAddr();

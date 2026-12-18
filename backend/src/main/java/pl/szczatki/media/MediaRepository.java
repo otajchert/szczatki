@@ -13,7 +13,19 @@ public interface MediaRepository extends JpaRepository<Media, UUID> {
 	@Query("select coalesce(max(m.sortOrder), 0) from Media m where m.ownerType = :ownerType and m.ownerId = :ownerId")
 	int maxSortOrder(String ownerType, UUID ownerId);
 
-	// [owner id, count]
 	@Query("select m.ownerId, count(m) from Media m where m.ownerType = :ownerType group by m.ownerId")
 	List<Object[]> countPerOwner(String ownerType);
+
+	default Media find(UUID id) {
+		return id == null ? null : findById(id).orElse(null);
+	}
+
+	default String remove(UUID id) {
+		Media m = find(id);
+		if (m == null) {
+			return null;
+		}
+		delete(m);
+		return m.getOriginalFile();
+	}
 }

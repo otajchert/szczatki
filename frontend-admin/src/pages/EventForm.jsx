@@ -26,7 +26,6 @@ const MAX_BYTES = 25_000_000
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
 const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'))
 
-// api -> form state, null -> ''
 function toForm(e) {
   const form = {}
   for (const key of Object.keys(EMPTY)) form[key] = e[key] ?? ''

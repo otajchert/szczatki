@@ -33,7 +33,6 @@ public class HealthController {
 
 	@GetMapping("/api/health")
 	public ResponseEntity<Map<String, String>> health() {
-		// photo folders there but not ours (e.g. the user's id changed): every upload would fail
 		for (Path dir : new Path[] {originals, published}) {
 			if (Files.isDirectory(dir) && !Files.isWritable(dir)) {
 				log.error("Health check: photo folder {} not writable", dir);

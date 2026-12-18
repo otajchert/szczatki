@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
-// one-time message passed with navigate(path, { state }), not shown again after a reload
 export default function useFlash(key) {
   const location = useLocation()
   const navigate = useNavigate()

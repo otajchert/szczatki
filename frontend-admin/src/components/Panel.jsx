@@ -1,7 +1,6 @@
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { api, resetCsrf } from '../api.js'
 
-// pages that need login
 export default function Panel({ user, onLogout }) {
   const location = useLocation()
 
@@ -10,11 +9,8 @@ export default function Panel({ user, onLogout }) {
   async function logout() {
     try {
       await api('auth/logout', { method: 'POST' })
-    } catch {
-      // session already gone
-    }
+    } catch {}
     resetCsrf()
-    // redirect to logowanie happens above
     onLogout()
   }
 

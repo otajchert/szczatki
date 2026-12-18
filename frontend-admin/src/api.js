@@ -7,7 +7,6 @@ export function setOnUnauthorized(fn) {
   onUnauthorized = fn
 }
 
-// server disk nearly full (sent back when adding something), popup at most every 10 minutes
 export function setOnDiskFull(fn) {
   onDiskFull = fn
 }
@@ -19,12 +18,10 @@ function checkDisk(res) {
   onDiskFull(Number(used), Number(res.headers.get('X-Disk-Free')))
 }
 
-// new token after login / logout
 export function resetCsrf() {
   csrf = null
 }
 
-// body: object -> json, FormData -> multipart (uploads)
 export async function api(path, { method = 'GET', body } = {}, retry = true) {
   const headers = {}
   if (method !== 'GET') {
@@ -49,7 +46,6 @@ export async function api(path, { method = 'GET', body } = {}, retry = true) {
 
   const { error, fields } = await res.json().catch(() => ({}))
   if (error === 'CSRF' && retry) {
-    // old token, e.g. backend restarted
     csrf = null
     return api(path, { method, body }, false)
   }

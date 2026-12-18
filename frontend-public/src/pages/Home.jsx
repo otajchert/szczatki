@@ -15,7 +15,6 @@ export default function Home() {
   return (
     <>
       <h1 className="sr-only">Szczątki</h1>
-      {/* nothing until the data is here, so nothing jumps when it arrives */}
       {!data && !error && <div className="loading" />}
       {data?.featuredEvents.length > 0 && <Banner events={data.featuredEvents} />}
       {(data || error) && (

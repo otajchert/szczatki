@@ -6,7 +6,6 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-// name compare ignores case through the db collation
 public interface AuthorRepository extends JpaRepository<Author, UUID> {
 
 	Optional<Author> findByName(String name);

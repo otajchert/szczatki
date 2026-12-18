@@ -15,13 +15,10 @@ function option([value, label]) {
   )
 }
 
-// same names in both languages, so PL/EN keeps them
 const KEYS = ['event', 'year', 'author']
 
-// last gallery state for Back, memory only (gone after reload)
 let saved = null
 
-// [value, label, past] for each dropdown
 function choices(f, lang) {
   return {
     event: f.events.map((e) => [e.slug, pick(e, 'title', lang)[0], e.status === 'PAST']),
@@ -38,27 +35,21 @@ export default function Gallery() {
   const filters = useApi('filters')
   const back = useNavigationType() === 'POP'
   const [restored] = useState(() => (back ? saved : null))
-  // query = the filters these items are for
   const [list, setList] = useState(() => restored?.list || { query: null, items: [], page: 0, hasMore: false })
-  // query that failed to load
   const [failed, setFailed] = useState(null)
   const [more, setMore] = useState(false)
-  // phones: filters behind a button
   const [open, setOpen] = useState(false)
 
   const options = filters.data && choices(filters.data, lang)
-  // a value the dropdown doesn't know is ignored (that filter = all)
   const active = {}
   for (const key of KEYS) {
     if (options?.[key].some(([value]) => value === params.get(key))) active[key] = params.get(key)
   }
-  // no filters in the address: no need to wait for the dropdowns before loading
   const plain = !KEYS.some((key) => params.get(key))
   const query = options ? new URLSearchParams(active).toString() : plain ? '' : null
   const loading = query !== null && query !== list.query && failed !== query
   const waiting = list.items.length === 0 && (query === null ? !filters.error : loading)
 
-  // first load and every filter change: the first 24
   useEffect(() => {
     if (query === null || query === list.query) return
     let live = true
@@ -101,7 +92,6 @@ export default function Gallery() {
     setMore(true)
     getJson(`works?${q ? q + '&' : ''}page=${list.page + 1}`)
       .then(
-        // only if the filters are still the same
         (data) =>
           setList((old) =>
             old.query === q
@@ -155,7 +145,6 @@ export default function Gallery() {
           )}
         </div>
       )}
-      {/* room for the tiles while loading, so the footer doesn't jump */}
       {waiting && <div className="loading" />}
       {list.items.length > 0 && <WorkTiles works={list.items} eager={4} />}
       {query === list.query && list.items.length === 0 && <p>{t(filtered ? 'gallery.noMatch' : 'gallery.empty')}</p>}

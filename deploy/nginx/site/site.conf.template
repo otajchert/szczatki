@@ -1,6 +1,6 @@
 root /usr/share/nginx/html/public;
 
-# locations change these with set, no add_header in locations
+# no add_header in locations, use set
 set $referrer "strict-origin-when-cross-origin";
 set $robots_tag "${ROBOTS_TAG}";
 set $cache "";
@@ -17,7 +17,6 @@ location = / {
     return 302 /pl;
 }
 
-# /.env, /.git/… are never served; a plain 404 instead of the app's page for scanners
 location ~ /\.(?!well-known/) {
     return 404;
 }
@@ -27,7 +26,6 @@ location /assets/ {
     try_files $uri =404;
 }
 
-# uuid file names, never change
 location /media/ {
     root /srv;
     set $cache "public, max-age=31536000, immutable";
@@ -35,13 +33,16 @@ location /media/ {
 }
 
 location /api/admin/ {
-    # photo uploads, backend refuses > 25 MB itself
+    include /etc/nginx/site/admin.conf;
+    include /etc/nginx/site/proxy.conf;
+}
+
+location ~ ^/api/admin/(works/[^/]+/images|events/[^/]+/poster|pages/about/photo)$ {
     client_max_body_size 30m;
     include /etc/nginx/site/admin.conf;
     include /etc/nginx/site/proxy.conf;
 }
 
-# copy of the backups, can be GBs: passed straight through, nothing kept on nginx's disk
 location = /api/admin/backup/file {
     proxy_buffering off;
     include /etc/nginx/site/admin.conf;

@@ -53,7 +53,6 @@ class FiltersTest {
 		visible(form("A", 1931, obraz, "Filtr Ala", show));
 		visible(form("B", 1931, obraz, "Filtr Ola", null));
 		visible(form("C", 1932, obraz, "Filtr Ola", show));
-		// no photo, not on the site
 		works.create(form("D", 1933, obraz, "Filtr Ukryta", hiddenShow));
 		UUID ola = authors.findByName("Filtr Ola").orElseThrow().getId();
 
@@ -80,7 +79,6 @@ class FiltersTest {
 		return works.gallery(0, filter).items().stream().map(t -> t.titlePl()).toList();
 	}
 
-	// a main photo row is enough to be on the site
 	private void visible(Form form) {
 		UUID id = works.create(form).id();
 		Media m = media.save(new Media(UUID.randomUUID(), new Images.Saved("x.jpg", 10, 10), Media.WORK, id, 1));

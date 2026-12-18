@@ -1,6 +1,7 @@
 package pl.szczatki.events;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -11,6 +12,7 @@ import static pl.szczatki.events.Event.Status.UPCOMING;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,7 @@ import pl.szczatki.events.EventJson.AdminEvent;
 import pl.szczatki.events.EventJson.Form;
 import pl.szczatki.events.EventJson.Lists;
 import pl.szczatki.events.EventJson.Tile;
+import pl.szczatki.media.Images;
 import pl.szczatki.works.WorkJson;
 import pl.szczatki.works.WorkJson.AdminWork;
 import pl.szczatki.works.WorkService;
@@ -68,7 +71,6 @@ class EventsTest {
 	@BeforeEach
 	void setUp() {
 		eventRepo.deleteAll();
-		// noon in Warsaw, 1 June 2026
 		clock.set(Instant.parse("2026-06-01T10:00:00Z"));
 	}
 
@@ -84,7 +86,6 @@ class EventsTest {
 		assertEquals(UPCOMING, tomorrow.status());
 		assertEquals(PAST, yesterday.status());
 
-		// 00:30 on 2 June in Warsaw, still 1 June in UTC
 		clock.set(Instant.parse("2026-06-01T22:30:00Z"));
 		assertEquals(PAST, events.adminGet(endsToday.id()).status());
 		assertEquals(PAST, events.adminGet(oneDay.id()).status());
@@ -95,20 +96,17 @@ class EventsTest {
 	void homeBannerAndListsInTheRightOrder() {
 		assertEquals(List.of(), slugs(events.featured()));
 
-		// only past: the 3 latest
 		events.create(form("Najdawniej", "2025-11-10", null));
 		events.create(form("Dawno", "2026-01-10", "2026-01-20"));
 		events.create(form("Niedawno", "2026-05-01", "2026-05-10"));
 		events.create(form("Wczoraj", "2026-05-31", null));
 		assertEquals(List.of("wczoraj", "niedawno", "dawno"), slugs(events.featured()));
 
-		// upcoming ones replace the past, even just one
 		events.create(form("Za miesiąc", "2026-07-01", null));
 		assertEquals(List.of("za-miesiac"), slugs(events.featured()));
 		events.create(form("Za tydzień", "2026-06-08", null));
 		assertEquals(List.of("za-tydzien", "za-miesiac"), slugs(events.featured()));
 
-		// ongoing first, then the closest upcoming, 3 at most
 		events.create(form("Trwa", "2026-05-20", "2026-06-10"));
 		assertEquals(List.of("trwa", "za-tydzien", "za-miesiac"), slugs(events.featured()));
 		events.create(form("Za dwa dni", "2026-06-03", null));
@@ -133,6 +131,22 @@ class EventsTest {
 		events.delete(event.id());
 
 		assertEquals(List.of(), works.adminGet(work.id()).eventIds());
+	}
+
+	@Test
+	void newPosterReplacesTheOldOneAndGoesWithTheEvent() {
+		AdminEvent event = events.create(form("Z plakatem", "2026-06-10", null));
+		assertNull(events.setPoster(event.id(), UUID.randomUUID(), new Images.Saved("a.jpg", 10, 10)).oldFile());
+		UUID second = UUID.randomUUID();
+		assertEquals("a.jpg", events.setPoster(event.id(), second, new Images.Saved("b.jpg", 10, 10)).oldFile());
+		assertEquals(second, events.adminGet(event.id()).poster().id());
+
+		assertEquals("b.jpg", events.deletePoster(event.id()));
+		assertNull(events.adminGet(event.id()).poster());
+		assertNull(events.deletePoster(event.id()));
+
+		events.setPoster(event.id(), UUID.randomUUID(), new Images.Saved("c.jpg", 10, 10));
+		assertEquals("c.jpg", events.delete(event.id()));
 	}
 
 	@Test

@@ -60,18 +60,11 @@ public class WorkAdminController {
 		return ResponseEntity.noContent().build();
 	}
 
-	// one file per request, takes a few seconds
 	@PostMapping("/{id}/images")
 	public ResponseEntity<ImageView> upload(@PathVariable UUID id, @RequestParam MultipartFile file) throws IOException {
 		works.mustExist(id);
-		UUID imageId = UUID.randomUUID();
-		Images.Saved saved = images.save(imageId, file);
-		try {
-			return ResponseEntity.status(201).body(works.addImage(id, imageId, saved));
-		} catch (RuntimeException e) {
-			images.delete(saved.originalFile());
-			throw e;
-		}
+		ImageView image = images.add(file, (imageId, saved) -> works.addImage(id, imageId, saved));
+		return ResponseEntity.status(201).body(image);
 	}
 
 	@PutMapping("/{id}/images/{imageId}/main")

@@ -1,7 +1,6 @@
 package pl.szczatki.site;
 
 import java.io.IOException;
-import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -44,27 +43,12 @@ public class SiteAdminController {
 
 	@PostMapping("/pages/about/photo")
 	public ResponseEntity<ImageView> photo(@RequestParam MultipartFile file) throws IOException {
-		UUID imageId = UUID.randomUUID();
-		Images.Saved saved = images.save(imageId, file);
-		SiteService.NewPhoto result;
-		try {
-			result = site.setPhoto(imageId, saved);
-		} catch (RuntimeException e) {
-			images.delete(saved.originalFile());
-			throw e;
-		}
-		if (result.oldFile() != null) {
-			images.delete(result.oldFile());
-		}
-		return ResponseEntity.status(201).body(result.image());
+		return ResponseEntity.status(201).body(images.replace(file, site::setPhoto));
 	}
 
 	@DeleteMapping("/pages/about/photo")
 	public ResponseEntity<Void> deletePhoto() {
-		String file = site.deletePhoto();
-		if (file != null) {
-			images.delete(file);
-		}
+		images.delete(site.deletePhoto());
 		return ResponseEntity.noContent().build();
 	}
 

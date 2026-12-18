@@ -1,10 +1,8 @@
 import { useState } from 'react'
 
-// chosen names in order + text field with suggestions from existing authors
 export default function AuthorsInput({ value, onChange, names }) {
   const [text, setText] = useState('')
 
-  // also on blur, so a typed name counts when going straight to Zapisz
   function add() {
     const name = text.trim()
     if (name && !value.some((n) => n.toLowerCase() === name.toLowerCase())) onChange([...value, name])

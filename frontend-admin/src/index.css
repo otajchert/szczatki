@@ -18,7 +18,6 @@
   --img: #eee;
 }
 
-/* dark: chosen with the button in the top bar (kept in this browser) */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --fg: #e8e8e8;
@@ -39,7 +38,6 @@
   --img: #2a2a2a;
 }
 
-/* system setting, until chosen with the button */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
@@ -73,7 +71,6 @@ body {
   margin: 0;
 }
 
-/* black in both modes */
 .brand {
   display: flex;
   align-items: center;
@@ -113,12 +110,10 @@ body {
   font-weight: 600;
 }
 
-/* away from the rest, on the right */
 .menu .logout {
   margin-left: auto;
 }
 
-/* "Archiwum" line between current and past events */
 .list .group th {
   padding-top: 1.5rem;
   font-size: 0.9rem;
@@ -143,7 +138,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* logged in pages, tables need room */
 .admin.panel {
   max-width: 60rem;
 }
@@ -152,7 +146,6 @@ body {
   max-width: 40rem;
 }
 
-/* forms with the formatting help */
 .panel form.wide {
   max-width: none;
 }
@@ -184,7 +177,6 @@ input,
 textarea,
 select {
   font: inherit;
-  /* not the label's */
   font-weight: 400;
   box-sizing: border-box;
   max-width: 40rem;
@@ -301,7 +293,6 @@ table.list {
   text-align: left;
 }
 
-/* works of a type, opened by clicking its name */
 .list .sub td {
   background: var(--row);
 }
@@ -327,7 +318,6 @@ table.list {
   background: var(--img);
 }
 
-/* PL / EN */
 .tabs {
   display: flex;
   gap: 0.25rem;
@@ -343,7 +333,6 @@ table.list {
   color: var(--btn-fg);
 }
 
-/* fields left, formatting help right */
 .tab {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 19rem;
@@ -464,7 +453,6 @@ legend {
   align-self: stretch;
 }
 
-/* whole photo, so rotation is easy to check */
 .photos img {
   display: block;
   width: 100%;
@@ -473,7 +461,6 @@ legend {
   background: var(--img);
 }
 
-/* photo description under a photo */
 .alt {
   display: flex;
   flex-direction: column;
@@ -488,7 +475,6 @@ legend {
   font-size: 0.9rem;
 }
 
-/* brak EN / brak PL next to a title */
 .missing {
   margin-left: 0.5rem;
   padding: 0 0.3rem;
@@ -499,7 +485,6 @@ legend {
   white-space: nowrap;
 }
 
-/* checkbox list */
 .checks {
   display: flex;
   flex-direction: column;
@@ -534,12 +519,10 @@ legend {
   gap: 0.5rem;
 }
 
-/* photos of a work need the full width */
 .wide > fieldset.photo-set {
   max-width: none;
 }
 
-/* chosen, not sent yet */
 .photos li.new {
   outline: 2px dashed var(--input-line);
   outline-offset: -2px;
@@ -552,7 +535,6 @@ legend {
   background: var(--img);
 }
 
-/* error popup */
 .popup {
   max-width: 28rem;
   padding: 1.25rem 1.5rem;
@@ -566,7 +548,6 @@ legend {
   background: rgb(0 0 0 / 0.4);
 }
 
-/* also outside .admin (disk warning) */
 .popup h2 {
   margin: 0 0 0.75rem;
   font-size: 1.15rem;
@@ -578,7 +559,6 @@ legend {
   padding-left: 1.25rem;
 }
 
-/* "Zapisano poprawnie." at the top, gone after a few seconds */
 .toast {
   position: fixed;
   top: 1rem;

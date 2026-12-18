@@ -9,7 +9,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-// text pages, for now only 'about'
 @Entity
 public class Page {
 

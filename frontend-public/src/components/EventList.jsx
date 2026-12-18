@@ -4,7 +4,6 @@ import { pick } from '../api.js'
 import { dates } from '../format.js'
 import { sectionPath, useLang } from '../routes.js'
 
-// one event per row: poster left (or empty), text right
 export default function EventList({ events }) {
   const { t } = useTranslation()
   const lang = useLang()
@@ -14,7 +13,6 @@ export default function EventList({ events }) {
         <li key={e.slug} className={e.status === 'PAST' ? 'is-past' : undefined}>
           <Link to={sectionPath(lang, 'events', e.slug)}>
             <span className="poster-thumb">
-              {/* title is right next to it, so no alt */}
               {e.poster && (
                 <img
                   src={e.poster.w400}

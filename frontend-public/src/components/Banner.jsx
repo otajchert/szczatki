@@ -7,17 +7,13 @@ import { sectionPath, useLang } from '../routes.js'
 
 const EVERY = 6000
 
-// home page events: one poster at a time, a click opens the event
-// moves on by itself until someone takes over (arrows, dots, swipe) or pauses it
 export default function Banner({ events }) {
   const { t } = useTranslation()
   const lang = useLang()
   const count = events.length
   const many = count > 1
   const [shown, setShown] = useState(0)
-  // nothing moves by itself for people who asked for less motion
   const [auto, setAuto] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
-  // mouse over it or keyboard in it: wait
   const [hold, setHold] = useState(false)
   const startX = useRef(null)
   const swiped = useRef(false)
@@ -28,7 +24,6 @@ export default function Banner({ events }) {
     return () => clearInterval(timer)
   }, [many, auto, hold, count])
 
-  // a step by hand stops the moving for good
   function go(i) {
     setAuto(false)
     setShown((i + count) % count)
@@ -49,7 +44,6 @@ export default function Banner({ events }) {
     }
   }
 
-  // a swipe over a poster isn't a click on it
   function click(e) {
     if (swiped.current) {
       e.preventDefault()
@@ -113,11 +107,9 @@ export default function Banner({ events }) {
       </div>
       {many && (
         <div className="b-nav">
-          {/* phones: arrows here instead of beside the poster */}
           <button type="button" className="b-arrow b-row" aria-label={t('banner.prev')} onClick={() => go(shown - 1)}>
             ‹
           </button>
-          {/* the slides say it to screen readers */}
           <span className="b-count" aria-hidden="true">
             {shown + 1} / {count}
           </span>
@@ -146,7 +138,6 @@ function Slide({ event, lang, first }) {
   const to = sectionPath(lang, 'events', event.slug)
   const poster = event.poster
   if (!poster) {
-    // no poster: what it would say
     return (
       <Link to={to} className="b-text" draggable={false}>
         <span className="b-title">{title}</span>

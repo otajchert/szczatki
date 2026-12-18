@@ -2,7 +2,6 @@ package pl.szczatki.web;
 
 import java.util.List;
 
-// thrown anywhere -> {"error": code} with this status
 public class ApiException extends RuntimeException {
 
 	private final int status;
@@ -12,7 +11,6 @@ public class ApiException extends RuntimeException {
 		this(status, code, null);
 	}
 
-	// VALIDATION + which form fields are wrong
 	public ApiException(int status, String code, List<String> fields) {
 		super(code);
 		this.status = status;

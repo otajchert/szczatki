@@ -8,11 +8,8 @@ export default function Types() {
   const [types, setTypes] = useState(null)
   const [works, setWorks] = useState(null)
   const [events, setEvents] = useState([])
-  // '' = all works, else only works of that event
   const [eventId, setEventId] = useState('')
-  // types with their works listed below
   const [open, setOpen] = useState([])
-  // null = nothing open, 'new' = add form, id = editing that type
   const [editing, setEditing] = useState(null)
   const [names, setNames] = useState({ namePl: '', nameEn: '' })
   const [error, setError] = useState('')

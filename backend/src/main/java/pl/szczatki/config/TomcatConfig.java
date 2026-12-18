@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class TomcatConfig {
 
-	// no tomcat version / html report on low level errors
 	@Bean
 	public WebServerFactoryCustomizer<TomcatServletWebServerFactory> hideServerInfo() {
 		return factory -> factory.addContextCustomizers(context -> {

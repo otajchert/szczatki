@@ -63,8 +63,6 @@ public class WorkService {
 		this.zone = businessZone;
 	}
 
-	// admin
-
 	@Transactional(readOnly = true)
 	public List<AdminItem> adminList() {
 		List<Work> all = works.findAllByOrderByCreatedAtDescIdDesc();
@@ -99,7 +97,6 @@ public class WorkService {
 	public AdminWork create(Form form) {
 		Work work = new Work();
 		fill(work, form);
-		// once, never changes
 		String title = work.getTitlePl() != null ? work.getTitlePl() : work.getTitleEn();
 		String base = Slugs.of(title);
 		String slug = base;
@@ -118,7 +115,6 @@ public class WorkService {
 		return adminView(work);
 	}
 
-	// returns the original files to delete after commit
 	@Transactional
 	public List<String> delete(UUID id) {
 		Work work = find(id);
@@ -133,7 +129,6 @@ public class WorkService {
 		Work work = find(workId);
 		int order = media.maxSortOrder(Media.WORK, workId) + 1;
 		Media m = media.save(new Media(mediaId, saved, Media.WORK, workId, order));
-		// first photo = main
 		if (work.getMainMediaId() == null) {
 			work.setMainMediaId(mediaId);
 		}
@@ -152,7 +147,6 @@ public class WorkService {
 		Work work = find(workId);
 		Media m = image(workId, imageId);
 		if (imageId.equals(work.getMainMediaId())) {
-			// next in upload order
 			UUID next = media.findByOwnerTypeAndOwnerIdOrderBySortOrder(Media.WORK, workId).stream()
 					.map(Media::getId).filter(id -> !id.equals(imageId)).findFirst().orElse(null);
 			work.setMainMediaId(next);
@@ -160,8 +154,6 @@ public class WorkService {
 		media.delete(m);
 		return m.getOriginalFile();
 	}
-
-	// public
 
 	@Transactional(readOnly = true)
 	public List<Tile> recent() {
@@ -186,7 +178,6 @@ public class WorkService {
 
 	@Transactional(readOnly = true)
 	public Detail detail(String slug) {
-		// no photos = not on the site
 		Work w = works.findBySlug(slug).filter(x -> x.getMainMediaId() != null)
 				.orElseThrow(() -> new ApiException(404, "NOT_FOUND"));
 		return new Detail(w.getSlug(), w.getTitlePl(), w.getTitleEn(), w.getDescriptionPl(), w.getDescriptionEn(),
@@ -196,9 +187,6 @@ public class WorkService {
 				EventService.links(w.getEvents(), LocalDate.ofInstant(clock.instant(), zone)));
 	}
 
-	// for events
-
-	// only with photos, gallery order
 	@Transactional(readOnly = true)
 	public List<Tile> tilesForEvent(UUID eventId) {
 		return tiles(works.findByEventsIdAndMainMediaIdNotNull(eventId, GALLERY_ORDER));
@@ -214,8 +202,6 @@ public class WorkService {
 	public Map<UUID, Long> countPerEvent() {
 		return counts(works.countPerEvent());
 	}
-
-	// helpers
 
 	private void fill(Work work, Form f) {
 		String titlePl = clean(f.titlePl());
@@ -270,7 +256,6 @@ public class WorkService {
 		work.setYear(f.year());
 		work.setType(type);
 
-		// existing name (any case) -> that author, else a new one
 		List<Author> list = new ArrayList<>();
 		for (String name : names) {
 			Author a = authors.findByName(name).orElseGet(() -> authors.save(new Author(name)));
@@ -287,14 +272,12 @@ public class WorkService {
 		}
 	}
 
-	// not a uuid = not found
 	private List<Event> eventsById(List<String> ids) {
 		List<UUID> list = new ArrayList<>();
 		for (String id : ids) {
 			try {
 				list.add(UUID.fromString(id));
-			} catch (RuntimeException e) {
-				// skip
+			} catch (RuntimeException ignored) {
 			}
 		}
 		return events.findAllById(list);
@@ -317,7 +300,6 @@ public class WorkService {
 				w.getTechniqueEn(), w.getDimensions(), images, w.getEvents().stream().map(Event::getId).toList());
 	}
 
-	// main first, the rest in upload order
 	private List<Media> imagesOf(Work w) {
 		List<Media> list = new ArrayList<>(media.findByOwnerTypeAndOwnerIdOrderBySortOrder(Media.WORK, w.getId()));
 		list.sort(Comparator.comparing(m -> !m.getId().equals(w.getMainMediaId())));
@@ -341,7 +323,6 @@ public class WorkService {
 		return w.getAuthors().stream().map(Author::getName).toList();
 	}
 
-	// [id, count] rows -> map
 	@SuppressWarnings("unchecked")
 	static <K> Map<K, Long> counts(List<Object[]> rows) {
 		Map<K, Long> map = new HashMap<>();
@@ -351,12 +332,10 @@ public class WorkService {
 		return map;
 	}
 
-	// title or description only in the other language ("brak EN" in the admin lists)
 	public static boolean missing(String title, String description, String otherTitle, String otherDescription) {
 		return title == null && otherTitle != null || description == null && otherDescription != null;
 	}
 
-	// trimmed, empty -> null
 	public static String clean(String s) {
 		if (s == null) {
 			return null;

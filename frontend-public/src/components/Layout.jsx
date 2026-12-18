@@ -8,7 +8,6 @@ export default function Layout({ lang }) {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
   const navType = useNavigationType()
-  // home has its grey only behind the banner, every other page is grey under the top bar
   const home = pathname.replace(/\/$/, '') === `/${lang}`
 
   useLayoutEffect(() => {
@@ -16,14 +15,12 @@ export default function Layout({ lang }) {
     if (i18n.language !== lang) i18n.changeLanguage(lang)
   }, [lang, i18n])
 
-  // new page starts at the top, Back keeps the old place
   useEffect(() => {
     if (navType !== 'POP') window.scrollTo(0, 0)
   }, [pathname, navType])
 
   return (
     <>
-      {/* first thing a Tab reaches */}
       <a
         className="skip"
         href="#main"

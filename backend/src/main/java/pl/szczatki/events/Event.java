@@ -53,12 +53,10 @@ public class Event {
 	@UpdateTimestamp
 	private Instant updatedAt;
 
-	// one-day event = no end date
 	public LocalDate lastDay() {
 		return endDate != null ? endDate : startDate;
 	}
 
-	// today = date in Warsaw
 	public Status status(LocalDate today) {
 		if (startDate.isAfter(today)) {
 			return Status.UPCOMING;

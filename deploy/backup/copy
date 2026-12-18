@@ -1,25 +1,18 @@
 #!/bin/bash
-# all backups in one file for the download in the admin panel (asked for through /copies/request)
-# a fresh backup first, so the copy has what was just added
-# the file is as encrypted as the backups: useless without RESTIC_PASSWORD
 
 log() {
   echo "$(date '+%F %T') $*" | tee /proc/1/fd/1
 }
 
-# the backend reads it: never half written
 status() {
   echo "$1" > /copies/status.part && mv /copies/status.part /copies/status
 }
 
 status running
 rm -f /copies/request
-# old copy first, so the disk needs room for only one
 rm -f /copies/szczatki-kopia-*.tar /copies/copy.part
 name=szczatki-kopia-$(date +%F_%H%M).tar
 
-# snapshots and index before data: a backup by hand running meanwhile can't leave
-# a snapshot in the file without its data
 if backup > /dev/null &&
   tar -cf /copies/copy.part -C /backups config keys locks snapshots index data &&
   mv /copies/copy.part "/copies/$name"; then

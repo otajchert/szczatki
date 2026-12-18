@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, message, SAVED } from '../api.js'
 
-// authors get added in the work form
 export default function Authors() {
   const [authors, setAuthors] = useState(null)
   const [editing, setEditing] = useState(null)

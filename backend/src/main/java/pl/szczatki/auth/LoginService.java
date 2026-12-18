@@ -20,10 +20,8 @@ public class LoginService {
 	private final Clock clock;
 	private final int maxAttempts;
 	private final Duration lockTime;
-	// unknown emails take as long as real ones
 	private final String dummyHash;
 
-	// in memory, restart clears them
 	private final Map<String, List<Instant>> ipFails = new HashMap<>();
 	private final Map<String, Instant> ipBlocked = new HashMap<>();
 
@@ -38,7 +36,6 @@ public class LoginService {
 		this.dummyHash = passwords.hash("dummy-password");
 	}
 
-	// email if ok, null if not
 	@Transactional
 	public String login(String email, String password, String ip) {
 		AdminUser admin = admins.findByEmail(email.trim().toLowerCase()).orElse(null);
@@ -60,7 +57,6 @@ public class LoginService {
 		return admin.getLockedUntil() != null && clock.instant().isBefore(admin.getLockedUntil());
 	}
 
-	// also for a wrong current password in change-password
 	public void failed(AdminUser admin) {
 		admin.setFailedAttempts(admin.getFailedAttempts() + 1);
 		if (admin.getFailedAttempts() >= maxAttempts) {

@@ -54,7 +54,6 @@ test('admin panel only under its own path', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Zaloguj się' })).toBeVisible()
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
 
-  // guessed path looks like any missing page
   await page.goto('/zaplecze-admin/')
   await expect(page.getByRole('heading', { name: 'Nie znaleziono strony' })).toBeVisible()
 })

@@ -41,7 +41,6 @@ const LANGS = [
   ['En', 'English'],
 ]
 
-// api -> form state, null -> ''
 function toForm(w) {
   const form = {}
   for (const key of Object.keys(EMPTY)) form[key] = w[key] ?? ''
@@ -105,7 +104,6 @@ function WorkForm({ id }) {
     return (e) => setWork((w) => ({ ...w, [name]: e.target.value }))
   }
 
-  // new type from the form: reload the list (keeps its order), pick it
   function addedType(type) {
     setWork((w) => ({ ...w, typeId: String(type.id) }))
     api('types')
@@ -120,7 +118,6 @@ function WorkForm({ id }) {
     }))
   }
 
-  // tab gets ⚠ when its title or description is empty but the other language has it
   function missing(l) {
     const other = l === 'Pl' ? 'En' : 'Pl'
     const empty = (key) => !work[key + l].trim() && work[key + other].trim()
@@ -150,7 +147,6 @@ function WorkForm({ id }) {
       return
     }
 
-    // work is saved, now the new photos (a few seconds each)
     const failed = []
     for (let i = 0; i < pending.length; i++) {
       const p = pending[i]
@@ -173,7 +169,6 @@ function WorkForm({ id }) {
       }
     }
 
-    // changed descriptions of the photos already there
     for (const img of images) {
       const alt = alts[img.id]
       if (!alt || (alt.altPl === (img.altPl || '') && alt.altEn === (img.altEn || ''))) continue
@@ -190,7 +185,6 @@ function WorkForm({ id }) {
     }
     const photoProblems = { title: 'Praca zapisana, ale nie wszystko z jej zdjęciami się udało', lines: failed }
     if (!id) {
-      // the work exists now: go on on its page, so "Zapisz" doesn't add it twice
       navigate(`/prace/${res.id}`, { replace: true, state: { problems: photoProblems } })
       return
     }

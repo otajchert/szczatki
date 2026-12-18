@@ -24,7 +24,6 @@ if [ "$HTTPS_ENABLED" = true ]; then
     MODE=https
     CERT_DIR="/etc/letsencrypt/live/$SITE_DOMAIN"
     if [ ! -f "$CERT_DIR/fullchain.pem" ]; then
-        # no real cert yet
         CERT_DIR=/etc/nginx/selfsigned
         mkdir -p "$CERT_DIR"
         openssl req -x509 -nodes -newkey rsa:2048 -days 365 -subj "/CN=$SITE_DOMAIN" \
@@ -44,6 +43,5 @@ envsubst "$vars" < /etc/nginx/site/site.conf.template > /etc/nginx/site/site.con
 envsubst "$vars" < "/etc/nginx/site/$MODE.conf.template" > /etc/nginx/conf.d/default.conf
 
 if [ "$MODE" = https ]; then
-    # picks up certs renewed by certbot
     (while :; do sleep 12h; nginx -s reload; done) &
 fi

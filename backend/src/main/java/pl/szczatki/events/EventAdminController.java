@@ -56,36 +56,20 @@ public class EventAdminController {
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> delete(@PathVariable UUID id) {
-		deleteFile(events.delete(id));
+		images.delete(events.delete(id));
 		return ResponseEntity.noContent().build();
 	}
 
-	// replaces the old poster
 	@PostMapping("/{id}/poster")
 	public ResponseEntity<ImageView> poster(@PathVariable UUID id, @RequestParam MultipartFile file) throws IOException {
 		events.mustExist(id);
-		UUID imageId = UUID.randomUUID();
-		Images.Saved saved = images.save(imageId, file);
-		EventService.NewPoster result;
-		try {
-			result = events.setPoster(id, imageId, saved);
-		} catch (RuntimeException e) {
-			images.delete(saved.originalFile());
-			throw e;
-		}
-		deleteFile(result.oldFile());
-		return ResponseEntity.status(201).body(result.image());
+		ImageView poster = images.replace(file, (imageId, saved) -> events.setPoster(id, imageId, saved));
+		return ResponseEntity.status(201).body(poster);
 	}
 
 	@DeleteMapping("/{id}/poster")
 	public ResponseEntity<Void> deletePoster(@PathVariable UUID id) {
-		deleteFile(events.deletePoster(id));
+		images.delete(events.deletePoster(id));
 		return ResponseEntity.noContent().build();
-	}
-
-	private void deleteFile(String originalFile) {
-		if (originalFile != null) {
-			images.delete(originalFile);
-		}
 	}
 }

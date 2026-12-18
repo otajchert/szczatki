@@ -12,7 +12,6 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-// admin accounts = ADMIN_EMAILS, synced on every start
 @Component
 @Transactional
 public class AdminSync implements ApplicationRunner {
@@ -54,7 +53,6 @@ public class AdminSync implements ApplicationRunner {
 		for (AdminUser admin : admins.findAll()) {
 			boolean listed = emails.remove(admin.getEmail());
 			if (listed && !admin.isActive()) {
-				// back on the list -> must set a new password
 				admin.setActive(true);
 				admin.setPasswordHash(null);
 				admin.setFailedAttempts(0);

@@ -1,5 +1,3 @@
-// light / dark: follows the system until chosen with the button, the choice is kept in this browser
-
 export function savedTheme() {
   try {
     return localStorage.getItem('theme')
@@ -12,9 +10,7 @@ export function saveTheme(theme) {
   document.documentElement.dataset.theme = theme
   try {
     localStorage.setItem('theme', theme)
-  } catch {
-    // private mode: only for this visit
-  }
+  } catch {}
 }
 
 export function isDark() {

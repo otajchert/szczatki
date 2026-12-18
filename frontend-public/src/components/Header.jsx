@@ -45,8 +45,6 @@ function Langs() {
   )
 }
 
-// light / dark for this visit, nothing stored (no cookies or storage on the site)
-// kept on <html>, so switching PL/EN (new header) keeps it
 function startsDark() {
   const chosen = document.documentElement.dataset.theme
   return chosen ? chosen === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
@@ -100,7 +98,6 @@ export default function Header() {
           {theme}
           <Langs />
         </nav>
-        {/* phone menu, key closes it again on every new page */}
         <details className="burger" key={pathname}>
           <summary aria-label={t('nav.menu')}>
             <span />

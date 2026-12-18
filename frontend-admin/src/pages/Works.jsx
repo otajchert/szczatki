@@ -8,7 +8,6 @@ import useFlash from '../useFlash.js'
 export default function Works() {
   const [works, setWorks] = useState(null)
   const [error, setError] = useState('')
-  // "Zapisano poprawnie." after saving a work
   const [notice, setNotice] = useFlash('notice')
 
   useEffect(() => {

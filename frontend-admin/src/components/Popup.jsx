@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 
-// message that has to be closed, native dialog: focus on OK, Esc closes
 export default function Popup({ title, lines, onClose }) {
   const dialog = useRef(null)
 

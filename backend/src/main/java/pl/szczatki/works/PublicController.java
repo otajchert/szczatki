@@ -45,7 +45,6 @@ public class PublicController {
 			filter = new Filter(given(event), given(year) == null ? null : Integer.valueOf(year),
 					given(author) == null ? null : UUID.fromString(author));
 		} catch (IllegalArgumentException e) {
-			// not a year / id at all: nothing matches
 			return new Gallery(List.of(), page, false);
 		}
 		return works.gallery(page, filter);
@@ -61,7 +60,6 @@ public class PublicController {
 		return works.detail(slug);
 	}
 
-	// empty = not given
 	private static String given(String s) {
 		return s == null || s.isBlank() ? null : s;
 	}

@@ -26,12 +26,8 @@ public class SiteService {
 	public record PageView(String contentPl, String contentEn, ImageView photo) {
 	}
 
-	// same shape in and out
 	public record Settings(String address, String email, List<Social> socials, String privacyNotePl,
 			String privacyNoteEn) {
-	}
-
-	public record NewPhoto(ImageView image, String oldFile) {
 	}
 
 	private final PageRepository pages;
@@ -44,12 +40,10 @@ public class SiteService {
 		this.media = media;
 	}
 
-	// about us
-
 	@Transactional(readOnly = true)
 	public PageView about(boolean admin) {
 		Page p = aboutPage();
-		Media photo = p.getPhotoMediaId() == null ? null : media.findById(p.getPhotoMediaId()).orElse(null);
+		Media photo = media.find(p.getPhotoMediaId());
 		ImageView image = photo == null ? null : admin ? ImageView.forAdmin(photo) : ImageView.forPublic(photo);
 		return new PageView(p.getContentPl(), p.getContentEn(), image);
 	}
@@ -67,23 +61,22 @@ public class SiteService {
 		return about(true);
 	}
 
-	// replaces the old photo
 	@Transactional
-	public NewPhoto setPhoto(UUID mediaId, Images.Saved saved) {
+	public Images.Replaced setPhoto(UUID mediaId, Images.Saved saved) {
 		Page p = aboutPage();
-		String old = removePhoto(p);
+		String old = media.remove(p.getPhotoMediaId());
 		Media m = media.save(new Media(mediaId, saved, Media.PAGE, p.getId(), 1));
 		p.setPhotoMediaId(mediaId);
-		return new NewPhoto(ImageView.forAdmin(m), old);
+		return new Images.Replaced(ImageView.forAdmin(m), old);
 	}
 
-	// returns the file to delete or null
 	@Transactional
 	public String deletePhoto() {
-		return removePhoto(aboutPage());
+		Page p = aboutPage();
+		String old = media.remove(p.getPhotoMediaId());
+		p.setPhotoMediaId(null);
+		return old;
 	}
-
-	// contact details
 
 	@Transactional(readOnly = true)
 	public Settings settings() {
@@ -100,7 +93,6 @@ public class SiteService {
 		for (Social s : f.socials() == null ? List.<Social>of() : f.socials()) {
 			String label = clean(s.label());
 			String url = clean(s.url());
-			// empty row
 			if (label != null || url != null) {
 				socials.add(new Social(label, url));
 			}
@@ -133,24 +125,12 @@ public class SiteService {
 		return view(s);
 	}
 
-	// helpers
-
 	private Page aboutPage() {
 		return pages.findByPageKey(Page.ABOUT).orElseThrow();
 	}
 
 	private SiteSettings find() {
 		return settings.findById(SiteSettings.ID).orElseThrow();
-	}
-
-	private String removePhoto(Page p) {
-		Media old = p.getPhotoMediaId() == null ? null : media.findById(p.getPhotoMediaId()).orElse(null);
-		p.setPhotoMediaId(null);
-		if (old == null) {
-			return null;
-		}
-		media.delete(old);
-		return old.getOriginalFile();
 	}
 
 	private static boolean badLink(Social s) {

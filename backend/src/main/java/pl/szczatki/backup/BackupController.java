@@ -43,7 +43,6 @@ public class BackupController {
 		return ResponseEntity.status(202).body(copy);
 	}
 
-	// can be GBs: streamed from the file, resumable (Range)
 	@GetMapping("/file")
 	public ResponseEntity<Resource> file(Authentication auth) {
 		Path file = copies.file();

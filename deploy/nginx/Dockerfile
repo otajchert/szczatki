@@ -13,7 +13,6 @@ COPY frontend-admin/ ./
 RUN npm run build
 
 FROM nginx:stable-alpine
-# system fixes published since the base image was made
 RUN apk upgrade --no-cache && apk add --no-cache openssl && rm /etc/nginx/conf.d/default.conf
 COPY --from=public /app/dist /usr/share/nginx/html/public
 COPY --from=admin /app/dist /opt/admin

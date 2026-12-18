@@ -7,7 +7,6 @@ export default function Login({ user, onLogin }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  // logged in -> back to the page that sent us here
   if (user) return <Navigate to={location.state?.from?.pathname || '/'} replace />
 
   async function submit(e) {

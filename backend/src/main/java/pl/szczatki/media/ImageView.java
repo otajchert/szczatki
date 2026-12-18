@@ -5,7 +5,6 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 
-// id and isMain only for the admin
 public record ImageView(@JsonInclude(Include.NON_NULL) UUID id, String w400, String w1200, String w2000, int width,
 		int height, String altPl, String altEn, @JsonInclude(Include.NON_NULL) Boolean isMain) {
 
@@ -13,7 +12,6 @@ public record ImageView(@JsonInclude(Include.NON_NULL) UUID id, String w400, Str
 		return of(m, null, null);
 	}
 
-	// single photo (poster, about us), id for its description
 	public static ImageView forAdmin(Media m) {
 		return of(m, m.getId(), null);
 	}

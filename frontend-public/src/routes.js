@@ -2,7 +2,6 @@ import { useLocation } from 'react-router'
 
 export const LANGS = ['pl', 'en']
 
-// url section names per language
 export const SECTIONS = {
   events: { pl: 'wydarzenia', en: 'events' },
   gallery: { pl: 'galeria', en: 'gallery' },
@@ -14,7 +13,6 @@ export function sectionPath(lang, section, slug) {
   return slug ? `${base}/${encodeURIComponent(slug)}` : base
 }
 
-// same page in the other language, keeps slug + query
 export function switchLangPath({ pathname, search, hash }, to) {
   const parts = pathname.split('/')
   const from = parts[1]
