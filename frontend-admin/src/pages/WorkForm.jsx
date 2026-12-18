@@ -25,7 +25,6 @@ const EMPTY = {
 
 const NEXT_YEAR = new Date().getFullYear() + 1
 
-// backend field -> line in the error popup
 const FIELD_TEXT = {
   title: 'Wpisz tytuł w co najmniej jednym języku.',
   description: 'Opis jest za długi.',
@@ -53,7 +52,6 @@ function toForm(w) {
   return form
 }
 
-// new form when going from /prace/nowa to /prace/{id}
 export default function WorkFormPage() {
   const { id } = useParams()
   return <WorkForm key={id || 'new'} id={id} />
@@ -64,15 +62,14 @@ function WorkForm({ id }) {
   const [work, setWork] = useState(id ? null : EMPTY)
   const [slug, setSlug] = useState(null)
   const [images, setImages] = useState([])
-  // chosen photos, sent after the work is saved
   const [pending, setPending] = useState([])
+  const [alts, setAlts] = useState({})
   const [types, setTypes] = useState(null)
   const [names, setNames] = useState([])
   const [events, setEvents] = useState([])
   const [lang, setLang] = useState('Pl')
   const [fields, setFields] = useState([])
   const [error, setError] = useState('')
-  // { title, lines } for the popup, also from a new work whose photos failed
   const [problems, setProblems] = useFlash('problems')
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
@@ -176,11 +173,22 @@ function WorkForm({ id }) {
       }
     }
 
+    // changed descriptions of the photos already there
+    for (const img of images) {
+      const alt = alts[img.id]
+      if (!alt || (alt.altPl === (img.altPl || '') && alt.altEn === (img.altEn || ''))) continue
+      try {
+        await api(`images/${img.id}`, { method: 'PUT', body: alt })
+      } catch (err) {
+        failed.push(`Opis zdjęcia nie został zapisany: ${message(err)}`)
+      }
+    }
+
     if (failed.length === 0) {
       navigate('/prace', { state: { notice: 'Zapisano poprawnie.' } })
       return
     }
-    const photoProblems = { title: 'Praca zapisana, ale nie wszystkie zdjęcia zostały dodane', lines: failed }
+    const photoProblems = { title: 'Praca zapisana, ale nie wszystko z jej zdjęciami się udało', lines: failed }
     if (!id) {
       // the work exists now: go on on its page, so "Zapisz" doesn't add it twice
       navigate(`/prace/${res.id}`, { replace: true, state: { problems: photoProblems } })
@@ -188,6 +196,7 @@ function WorkForm({ id }) {
     }
     setWork(toForm(res))
     setPending([])
+    setAlts({})
     reloadImages()
     setProgress('')
     setBusy(false)
@@ -306,6 +315,8 @@ function WorkForm({ id }) {
           reload={reloadImages}
           pending={pending}
           setPending={setPending}
+          alts={alts}
+          setAlts={setAlts}
           busy={busy}
         />
 

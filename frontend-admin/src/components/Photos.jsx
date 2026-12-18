@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { api, message } from '../api.js'
-import AltFields from './AltFields.jsx'
 
 const MAX_BYTES = 25_000_000
 
 let nextKey = 0
 
-// saved photos change at once, new ones wait for "Zapisz" (the work may not exist yet)
-export default function Photos({ workId, images, reload, pending, setPending, busy }) {
+// "Główne" and "Usuń" of saved photos act at once; new photos and all descriptions wait for "Zapisz"
+export default function Photos({ workId, images, reload, pending, setPending, alts, setAlts, busy }) {
   const [errors, setErrors] = useState([])
   // no saved photo yet: the first new one becomes the main one
   const firstIsMain = images.length === 0
@@ -45,6 +44,15 @@ export default function Photos({ workId, images, reload, pending, setPending, bu
     setPending((list) => list.filter((p) => p.key !== key))
   }
 
+  // description of a saved photo: what was typed, else what's saved
+  function savedAlt(img) {
+    return alts[img.id] || { altPl: img.altPl || '', altEn: img.altEn || '' }
+  }
+
+  function changeSaved(img, field, value) {
+    setAlts((a) => ({ ...a, [img.id]: { ...(a[img.id] || savedAlt(img)), [field]: value } }))
+  }
+
   async function act(fn) {
     setErrors([])
     try {
@@ -79,7 +87,7 @@ export default function Photos({ workId, images, reload, pending, setPending, bu
         />
       </label>
       <p id="photo-hint" className="hint">
-        JPG, PNG lub WebP, maks. 25 MB. Nowe zdjęcia zostaną dodane po kliknięciu „Zapisz”. Pierwsze zdjęcie jest
+        JPG, PNG lub WebP, maks. 25 MB. Nowe zdjęcia i opisy zapisują się po kliknięciu „Zapisz”. Pierwsze zdjęcie jest
         główne. Opis zdjęcia czytają programy dla osób niewidomych. Pusty = tytuł.
       </p>
       {errors.map((text, i) => (
@@ -104,7 +112,25 @@ export default function Photos({ workId, images, reload, pending, setPending, bu
             <button type="button" className="link" onClick={() => remove(img.id)}>
               Usuń
             </button>
-            <AltFields image={img} />
+            <div className="alt">
+              <label>
+                Opis zdjęcia (PL)
+                <input
+                  value={savedAlt(img).altPl}
+                  onChange={(e) => changeSaved(img, 'altPl', e.target.value)}
+                  maxLength={300}
+                />
+              </label>
+              <label>
+                Opis zdjęcia (EN)
+                <input
+                  lang="en"
+                  value={savedAlt(img).altEn}
+                  onChange={(e) => changeSaved(img, 'altEn', e.target.value)}
+                  maxLength={300}
+                />
+              </label>
+            </div>
           </li>
         ))}
         {pending.map((p, i) => (

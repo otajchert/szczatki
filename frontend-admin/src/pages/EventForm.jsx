@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api, message, SAVED } from '../api.js'
-import AltFields from '../components/AltFields.jsx'
 import MarkdownHelp from '../components/MarkdownHelp.jsx'
 
 const EMPTY = {
@@ -34,7 +33,10 @@ function toForm(e) {
   return form
 }
 
-// new form when going from /wydarzenia/nowe to /wydarzenia/{id}
+function toAlt(poster) {
+  return { altPl: poster?.altPl || '', altEn: poster?.altEn || '' }
+}
+
 export default function EventFormPage() {
   const { id } = useParams()
   return <EventForm key={id || 'new'} id={id} />
@@ -53,10 +55,10 @@ function EventForm({ id }) {
   const [posterError, setPosterError] = useState(location.state?.posterError || '')
   const [saved, setSaved] = useState(Boolean(location.state?.saved))
   const [busy, setBusy] = useState(false)
-  // chosen poster, sent after the event is saved
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState(null)
   const fileInput = useRef(null)
+  const [alt, setAlt] = useState(toAlt(null))
 
   useEffect(() => {
     if (!id) return
@@ -65,6 +67,7 @@ function EventForm({ id }) {
         setEvent(toForm(e))
         setSlug(e.slug)
         setPoster(e.poster)
+        setAlt(toAlt(e.poster))
         setWorks(e.works)
       })
       .catch((err) => setError(err.message === 'NOT_FOUND' ? 'Nie ma takiego wydarzenia.' : message(err)))
@@ -74,13 +77,11 @@ function EventForm({ id }) {
     return (e) => setEvent((ev) => ({ ...ev, [name]: e.target.value }))
   }
 
-  // "18:30" <-> two selects, no hour = no time
   const [hour, minute] = /^\d{2}:\d{2}$/.test(event?.timeInfo) ? event.timeInfo.split(':') : ['', '']
   function setTime(h, m) {
     setEvent((ev) => ({ ...ev, timeInfo: h ? `${h}:${m || '00'}` : '' }))
   }
 
-  // tab gets ⚠ when its title or description is empty but the other language has it
   function missing(l) {
     const other = l === 'Pl' ? 'En' : 'Pl'
     const empty = (key) => !event[key + l].trim() && event[key + other].trim()
@@ -92,13 +93,12 @@ function EventForm({ id }) {
     setPosterError('')
     if (!chosen) return
     if (chosen.size > MAX_BYTES) {
-      // don't send 100 MB just to hear it's too big
       setPosterError(`${chosen.name}: ${message(new Error('IMAGE_TOO_LARGE'))}`)
       clearFile()
       return
     }
     setFile(chosen)
-    // data: url, the csp doesn't allow blob:
+    setAlt(toAlt(null))
     const reader = new FileReader()
     reader.onload = () => setPreview(reader.result)
     reader.readAsDataURL(chosen)
@@ -113,6 +113,7 @@ function EventForm({ id }) {
   async function removePoster() {
     if (file) {
       clearFile()
+      setAlt(toAlt(poster))
       return
     }
     if (!window.confirm('Usunąć plakat?')) return
@@ -120,6 +121,7 @@ function EventForm({ id }) {
     try {
       await api(`events/${id}/poster`, { method: 'DELETE' })
       setPoster(null)
+      setAlt(toAlt(null))
     } catch (err) {
       setPosterError(message(err))
     }
@@ -142,17 +144,29 @@ function EventForm({ id }) {
       return
     }
 
-    // event is saved, now the poster (a few seconds)
     let uploadError = ''
+    let current = poster
     if (file) {
       try {
         const body = new FormData()
         body.append('file', file)
-        setPoster(await api(`events/${res.id}/poster`, { method: 'POST', body }))
+        current = await api(`events/${res.id}/poster`, { method: 'POST', body })
         clearFile()
       } catch (err) {
         uploadError = `${file.name}: ${message(err)}`
+        current = null
       }
+    }
+    if (current && (alt.altPl !== (current.altPl || '') || alt.altEn !== (current.altEn || ''))) {
+      try {
+        current = await api(`images/${current.id}`, { method: 'PUT', body: alt })
+      } catch (err) {
+        uploadError = `Opis plakatu nie został zapisany: ${message(err)}`
+      }
+    }
+    if (current) {
+      setPoster(current)
+      setAlt(toAlt(current))
     }
 
     if (!id) {
@@ -285,8 +299,23 @@ function EventForm({ id }) {
           <p id="poster-hint" className="hint">
             JPG, PNG lub WebP, maks. 25 MB. Opis zdjęcia czytają programy dla osób niewidomych. Pusty = tytuł.
           </p>
-          {/* only for the saved poster, not a newly chosen file */}
-          {poster?.id && !file && <AltFields key={poster.id} image={poster} />}
+          {shown && (
+            <div className="alt">
+              <label>
+                Opis zdjęcia (PL)
+                <input value={alt.altPl} onChange={(e) => setAlt({ ...alt, altPl: e.target.value })} maxLength={300} />
+              </label>
+              <label>
+                Opis zdjęcia (EN)
+                <input
+                  lang="en"
+                  value={alt.altEn}
+                  onChange={(e) => setAlt({ ...alt, altEn: e.target.value })}
+                  maxLength={300}
+                />
+              </label>
+            </div>
+          )}
           {shown && (
             <button type="button" className="link" onClick={removePoster}>
               Usuń plakat

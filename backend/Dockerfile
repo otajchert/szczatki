@@ -8,6 +8,7 @@ FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S -g 101 app && adduser -S -u 100 -G app app \
     && apk upgrade --no-cache && apk add --no-cache vips-tools \
     && mkdir -p /data/originals /data/public /copies && chown -R app:app /data /copies
+ENV VIPS_CONCURRENCY=1
 WORKDIR /app
 COPY --from=build /src/target/app.jar app.jar
 USER app

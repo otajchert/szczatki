@@ -812,6 +812,23 @@ a.active {
     gap: 2rem;
     margin-top: 1rem;
   }
+
+  /* about us: photo left, text and contact right next to it, both from the top */
+  .about-body.with-photo {
+    display: grid;
+    grid-template-columns: auto minmax(24rem, 1fr);
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-body.with-photo .about-photo {
+    max-width: min(100%, 60vw);
+    margin-bottom: 0;
+  }
+
+  .about-body.with-photo .contact {
+    margin-top: 3rem;
+  }
 }
 
 /* full screen viewer, always dark */
